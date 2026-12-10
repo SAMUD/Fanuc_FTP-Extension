@@ -7,6 +7,7 @@ const { createRenameLsCommand } = require('./renameLs');
 const { registerLsVerifier } = require('./lsVerifier');
 const { registerLsNavigation } = require('./lsNavigation');
 const { registerDescriptionCompletion } = require('./descriptionCompletion');
+const { collectLsFilesRecursive } = require('./transferHelpers');
 const { createActiveRobotController, probeExplorerPath, resolveQuickUploadTarget } = require('./activeRobot');
 const {
     IP_PATTERN, OTHER_OPTION, cleanRecentIps, addRecentIp, isValidPort, getProjectIpsPath,
@@ -1620,10 +1621,7 @@ async function f_uploadToRobot(uri, isFolder, knownRobot) {
     // Check every LS file before connecting; stop here if the user cancels.
     let lsUris;
     if (isFolder) {
-        const entries = await vscode.workspace.fs.readDirectory(uri);
-        lsUris = entries
-            .filter(([name, type]) => type === vscode.FileType.File && name.toLowerCase().endsWith('.ls'))
-            .map(([name]) => vscode.Uri.file(path.join(selectedPath, name)));
+        lsUris = await collectLsFilesRecursive(uri, vscode.workspace.fs, vscode.FileType, vscode.Uri.file);
     } else {
         lsUris = /\.ls$/i.test(selectedPath) ? [uri] : [];
     }
@@ -1644,11 +1642,14 @@ async function f_uploadToRobot(uri, isFolder, knownRobot) {
                 const sentFiles = [];
                 // Upload either a file or a folder
                 if (isFolder) {
-                    const files = await vscode.workspace.fs.readDirectory(vscode.Uri.file(selectedPath));
-                    const lsFiles = files.filter(([name, type]) => type === vscode.FileType.File && name.toLowerCase().endsWith('.ls'));
+                    const lsFiles = lsUris.map(fileUri => ({
+                        localPath: fileUri.fsPath,
+                        fileName: path.basename(fileUri.fsPath),
+                        relativePath: path.relative(selectedPath, fileUri.fsPath)
+                    }));
                     const totalFiles = lsFiles.length;
                     let uploadedCount = 0;
-                    const totalBytes = lsFiles.reduce((sum, [fileName]) => sum + getFileSize(path.join(selectedPath, fileName)), 0);
+                    const totalBytes = lsFiles.reduce((sum, file) => sum + getFileSize(file.localPath), 0);
 
                     if (totalFiles === 0) {
                         vscode.window.showInformationMessage('No .LS files found in the selected folder.');
@@ -1658,13 +1659,12 @@ async function f_uploadToRobot(uri, isFolder, knownRobot) {
                     try {
                         const completeProgress = trackTransferProgress(client, progress, totalBytes, 'Uploading');
 
-                        for (const [fileName] of lsFiles) {
-                            const localPath = path.join(selectedPath, fileName);
-                            outputChannel.appendLine(`Uploading file: ${fileName}`);
+                        for (const { localPath, fileName, relativePath } of lsFiles) {
+                            outputChannel.appendLine(`Uploading file: ${relativePath}`);
                             await client.uploadFrom(localPath, fileName);
                             sentFiles.push(localPath);
                             uploadedCount++;
-                            outputChannel.appendLine(`Uploaded ${uploadedCount} of ${totalFiles}: ${fileName}`);
+                            outputChannel.appendLine(`Uploaded ${uploadedCount} of ${totalFiles}: ${relativePath}`);
                         }
 
                         completeProgress(`${uploadedCount} of ${totalFiles} files uploaded`);
