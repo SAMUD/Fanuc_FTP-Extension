@@ -3,7 +3,7 @@
   "displayName": "Robot FTP",
   "description": "VSCODE extension to FTP *.ls file to Fanuc Robot",
   "publisher": "CoreyApplegate",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -412,6 +412,19 @@
           "type": "string",
           "default": "",
           "description": "FTP password for the robot (default: empty for RoboGuide)"
+        },
+        "robotFtp.connectionTimeoutMs": {
+          "type": "number",
+          "default": 10000,
+          "minimum": 1000,
+          "description": "Connection timeout in milliseconds for robot FTP connections (default: 10000)."
+        },
+        "robotFtp.connectionRetries": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "maximum": 5,
+          "description": "Number of automatic retries when an FTP connection times out or hits a transient network error (default: 2)."
         },
         "robotFtp.externalSnippetsFile": {
           "type": "string",

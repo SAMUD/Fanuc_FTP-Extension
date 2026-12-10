@@ -6,6 +6,14 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-10
+
+- **Recursive folder upload (#5):**
+  - **Send Folder to Robot** (and Quick Upload on a folder) now recursively collects `.ls` / `.LS` files across subfolders (skipping `.git`, `.vscode`, and `node_modules`) while still uploading only `.ls` files.
+- **Connection retry, configurable timeout & resilient uploads (#6):**
+  - Added `robotFtp.connectionTimeoutMs` (default `10000` ms) and `robotFtp.connectionRetries` (default `2`) for automatic retries on transient connection/timeout errors in FTP transfers and HTTP `ComSet` description pushes.
+  - Multi-file uploads continue when individual files fail (e.g., a program currently open/running on the robot controller) and show a summary of failed files with **Retry Failed** and **Show Output** actions so you can stop the program on the robot and retry only the failed files.
+
 ## [0.13.0] - 2026-12-10
 
 - **Description autocompletion (#2):**

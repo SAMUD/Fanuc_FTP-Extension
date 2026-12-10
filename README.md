@@ -13,7 +13,9 @@ This Visual Studio Code extension allows you to interact with a Fanuc robot via 
 
 ### Upload Files:
 - Upload individual files or folders to the robot, or use **Quick Upload** (`Ctrl+Alt+U` / `Cmd+Alt+U`) to send directly to the active robot shown in the status bar.
+- **Send Folder** recursively finds all `.ls` files across subfolders (skipping `.git`, `.vscode`, and `node_modules`).
 - Before anything is sent, every LS file is checked with the LS verifier. **Critical** findings block the upload. If a file has errors, you choose **Send with Errors** or cancel; files with errors may fail to load on the robot. Warnings do not stop the upload.
+- Transient connection timeouts are retried automatically (`robotFtp.connectionTimeoutMs`, `robotFtp.connectionRetries`). If individual files fail to upload (for example, a program currently running on the robot), the remaining files still upload and a notification lists the failed files with a **Retry Failed** button.
 - Show byte-level progress while large files are uploading.
 
 ### LS Navigation, Hover, and Outline:
