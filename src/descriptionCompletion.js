@@ -28,7 +28,7 @@ function parseCompletionContext(lineText, character) {
     if (typeof lineText !== 'string' || character < 0 || character > lineText.length) {
         return undefined;
     }
-    const maskedBefore = maskLsLine(lineText).slice(0, character);
+    const maskedBefore = maskLsLine(lineText).maskedLine.slice(0, character);
     // Do not trigger inside remarks, strings, or existing inline comments (masked to spaces).
     const rawBefore = lineText.slice(0, character);
     const match = TRIGGER_PATTERN.exec(rawBefore);

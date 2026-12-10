@@ -124,10 +124,10 @@ suite('LS advanced checks', () => {
     test('jumpTargets has its own severity and on/off setting, separate from labels', () => {
         const text = program('1: LBL[1] ;\n2: LBL[1] ;\n10: JMP LBL[404] ;');
         const withSeverity = severity => advanced.map(rule => rule.check === 'jumpTargets' ? { ...rule, severity } : rule);
-        const asWarning = verifyLs(text, withSeverity('warning'), { fileName: 'MAIN.LS' });
+        const asWarning = verifyLs(text, withSeverity('warning'), { fileName: 'MAIN.LS' }).filter(issue => issue.code !== 'unusedSymbols');
         assert.deepStrictEqual(asWarning.map(issue => [issue.code, issue.severity]), [['labels', 'error'], ['jumpTargets', 'warning']]);
         const off = advanced.map(rule => rule.check === 'jumpTargets' ? { ...rule, enabled: false } : rule);
-        assert.deepStrictEqual(verifyLs(text, off, { fileName: 'MAIN.LS' }).map(issue => issue.code), ['labels']);
+        assert.deepStrictEqual(verifyLs(text, off, { fileName: 'MAIN.LS' }).filter(issue => issue.code !== 'unusedSymbols').map(issue => issue.code), ['labels']);
     });
     test('checks P definitions but leaves PR and indirect P references unresolved', () => {
         const issues = check(program('1: R[1]=P[9,1] ;\n2: PR[99]=P[2] ;\n3: PR[1]=P[R[1]] ;', 'P[2]{\n};'));
@@ -231,18 +231,21 @@ suite('LS advanced checks', () => {
         assert.deepStrictEqual(check(program(valid), { localPrograms: ['SUB'] }).filter(i => i.code === 'controlFlow'), []);
 
         const broken = [
-            '1: IF DI[1]=ON THEN ;',
-            '2:   FOR R[2]=1 TO 5 ;',
-            '3:   ENDIF ;',
-            '4: ENDFOR ;',
-            '5: ELSE ;'
+            '1: ELSE ;',
+            '2: ENDIF ;',
+            '3: ENDFOR ;',
+            '4: IF DI[1]=ON THEN ;',
+            '5:   FOR R[2]=1 TO 5 ;',
+            '6:   ENDIF ;'
         ].join('\n');
         const issues = check(program(broken)).filter(i => i.code === 'controlFlow');
-        assert.strictEqual(issues.length, 4);
-        assert.ok(issues[0].message.includes('ENDIF cannot close FOR block'));
-        assert.ok(issues[1].message.includes('ENDFOR cannot close IF block'));
-        assert.ok(issues[2].message.includes('ELSE without matching IF'));
-        assert.ok(issues[3].message.includes('Unclosed FOR block'));
+        assert.strictEqual(issues.length, 6);
+        assert.ok(issues[0].message.includes('ELSE without matching IF'));
+        assert.ok(issues[1].message.includes('ENDIF without matching IF'));
+        assert.ok(issues[2].message.includes('ENDFOR without matching FOR'));
+        assert.ok(issues[3].message.includes('ENDIF cannot close FOR block'));
+        assert.ok(issues[4].message.includes('Unclosed IF block'));
+        assert.ok(issues[5].message.includes('Unclosed FOR block'));
     });
 
     test('duplicatePositions: reports duplicate P[n] definitions in /POS', () => {
