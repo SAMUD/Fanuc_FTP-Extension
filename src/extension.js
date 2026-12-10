@@ -7,6 +7,12 @@ const { createRenameLsCommand } = require('./renameLs');
 const { registerLsVerifier } = require('./lsVerifier');
 const { registerLsNavigation } = require('./lsNavigation');
 const { registerDescriptionCompletion } = require('./descriptionCompletion');
+const {
+    collectLsFilesRecursive,
+    withRetry,
+    isTransientNetworkError,
+    formatUploadFailureSummary
+} = require('./transferHelpers');
 const { createActiveRobotController, probeExplorerPath, resolveQuickUploadTarget } = require('./activeRobot');
 const {
     IP_PATTERN, OTHER_OPTION, cleanRecentIps, addRecentIp, isValidPort, getProjectIpsPath,
@@ -1388,50 +1394,66 @@ function trackTransferProgress(client, progress, totalBytes, actionLabel) {
  */
 async function withRobotConnection(directoryPath, operationName, callback, knownRobot) {
     let ipAddress;
-    const client = new ftp.Client();
-    const CONNECTION_TIMEOUT = 10000; // 10 seconds timeout
-    
+    let client;
+
     try {
         // Get robot IP address (knownRobot { ip, port, name } skips the picker)
         const robot = typeof knownRobot?.ip === 'string' ? knownRobot : await getRobotIp(directoryPath);
         ipAddress = robot.ip;
 
-        // Connect to robot with timeout. A robot's own port wins over the Port setting.
+        // Connect to robot with timeout & retry. A robot's own port wins over the Port setting.
         const ftpConfig = getRobotConfig();
         const port = robot.port ?? ftpConfig.port;
         const robotLabel = robot.name ? `${robot.name} (${ipAddress}:${port})` : `${ipAddress}:${port}`;
         vscode.window.showInformationMessage(`Using robot ${robotLabel}`);
         outputChannel.appendLine(`${operationName}: connecting to ${robotLabel}`);
-        
-        client.ftp.verbose = true;
-        
-        // Create timeout promise
-        const timeoutPromise = new Promise((_, reject) => 
-            setTimeout(() => reject(new Error(`Connection timeout after ${CONNECTION_TIMEOUT}ms - robot not responding`)), CONNECTION_TIMEOUT)
-        );
-        
-        // Race between connection and timeout
-        await Promise.race([
-            client.access({
-                host: ipAddress,
-                port,
-                user: ftpConfig.username,
-                password: ftpConfig.password,
-                secure: false
-            }),
-            timeoutPromise
-        ]);
+
+        await withRetry(async () => {
+            if (client) {
+                try { client.close(); } catch { /* ignore */ }
+            }
+            client = new ftp.Client();
+            client.ftp.verbose = true;
+
+            let timer;
+            const timeoutPromise = new Promise((_, reject) => {
+                timer = setTimeout(
+                    () => reject(new Error(`Connection timeout after ${ftpConfig.connectionTimeoutMs}ms - robot not responding`)),
+                    ftpConfig.connectionTimeoutMs
+                );
+            });
+            try {
+                await Promise.race([
+                    client.access({
+                        host: ipAddress,
+                        port,
+                        user: ftpConfig.username,
+                        password: ftpConfig.password,
+                        secure: false
+                    }),
+                    timeoutPromise
+                ]);
+            } finally {
+                clearTimeout(timer);
+            }
+
+            // Set binary mode
+            await client.send("TYPE I");
+        }, {
+            retries: ftpConfig.connectionRetries,
+            delayMs: 500,
+            shouldRetry: isTransientNetworkError,
+            onRetry: (err, attempt, maxRetries) => {
+                outputChannel.appendLine(`${operationName}: connection attempt failed (${err.message}); retrying (${attempt}/${maxRetries})...`);
+            }
+        });
 
         vscode.window.showInformationMessage('Connected to the robot.');
-        
-        // Set binary mode
-        await client.send("TYPE I");
-        
         outputChannel.appendLine(`${operationName}: Starting operation...`);
-        
+
         // Execute the provided callback
         await callback(client, ipAddress, robot);
-        
+
         outputChannel.appendLine("BYE: Closing connection.");
     } catch (error) {
         vscode.window.showErrorMessage(`Error: ${error.message}`);
@@ -1605,7 +1627,7 @@ async function checkLsCommentsBeforeUpload(uris) {
 /**
  * Upload a file or folder to the robot.
  */
-async function f_uploadToRobot(uri, isFolder, knownRobot) {
+async function f_uploadToRobot(uri, isFolder, knownRobot, retryUris) {
     if (!uri || !uri.fsPath) {
         vscode.window.showErrorMessage('Please select a file or folder to upload.');
         return;
@@ -1616,18 +1638,21 @@ async function f_uploadToRobot(uri, isFolder, knownRobot) {
     let transfer;
     let descriptionsReminder;
     let uploadRobot;
+    const failedFiles = [];
+    let totalAttempted = 0;
 
     // Check every LS file before connecting; stop here if the user cancels.
     let lsUris;
-    if (isFolder) {
-        const entries = await vscode.workspace.fs.readDirectory(uri);
-        lsUris = entries
-            .filter(([name, type]) => type === vscode.FileType.File && name.toLowerCase().endsWith('.ls'))
-            .map(([name]) => vscode.Uri.file(path.join(selectedPath, name)));
+    if (Array.isArray(retryUris) && retryUris.length > 0) {
+        lsUris = retryUris;
+    } else if (isFolder) {
+        lsUris = await collectLsFilesRecursive(uri, vscode.workspace.fs, vscode.FileType, vscode.Uri.file);
     } else {
         lsUris = /\.ls$/i.test(selectedPath) ? [uri] : [];
     }
-    const lsCheck = await checkLsFilesBeforeUpload(lsUris);
+    const lsCheck = Array.isArray(retryUris) && retryUris.length > 0
+        ? true
+        : await checkLsFilesBeforeUpload(lsUris);
     if (!lsCheck) {
         outputChannel.appendLine('Upload cancelled after the LS check.');
         return;
@@ -1642,13 +1667,19 @@ async function f_uploadToRobot(uri, isFolder, knownRobot) {
         async (progress) => {
             await withRobotConnection(directoryPath, 'Upload', async (client, ipAddress, robot) => {
                 const sentFiles = [];
-                // Upload either a file or a folder
-                if (isFolder) {
-                    const files = await vscode.workspace.fs.readDirectory(vscode.Uri.file(selectedPath));
-                    const lsFiles = files.filter(([name, type]) => type === vscode.FileType.File && name.toLowerCase().endsWith('.ls'));
+                uploadRobot = { ip: ipAddress, port: robot.port, name: robot.name };
+                // Upload either a folder/retry batch or a single file
+                if (isFolder || (Array.isArray(retryUris) && retryUris.length > 0)) {
+                    const lsFiles = lsUris.map(fileUri => ({
+                        uri: fileUri,
+                        localPath: fileUri.fsPath,
+                        fileName: path.basename(fileUri.fsPath),
+                        relativePath: isFolder ? path.relative(selectedPath, fileUri.fsPath) : path.basename(fileUri.fsPath)
+                    }));
                     const totalFiles = lsFiles.length;
+                    totalAttempted = totalFiles;
                     let uploadedCount = 0;
-                    const totalBytes = lsFiles.reduce((sum, [fileName]) => sum + getFileSize(path.join(selectedPath, fileName)), 0);
+                    const totalBytes = lsFiles.reduce((sum, file) => sum + getFileSize(file.localPath), 0);
 
                     if (totalFiles === 0) {
                         vscode.window.showInformationMessage('No .LS files found in the selected folder.');
@@ -1658,13 +1689,18 @@ async function f_uploadToRobot(uri, isFolder, knownRobot) {
                     try {
                         const completeProgress = trackTransferProgress(client, progress, totalBytes, 'Uploading');
 
-                        for (const [fileName] of lsFiles) {
-                            const localPath = path.join(selectedPath, fileName);
-                            outputChannel.appendLine(`Uploading file: ${fileName}`);
-                            await client.uploadFrom(localPath, fileName);
-                            sentFiles.push(localPath);
-                            uploadedCount++;
-                            outputChannel.appendLine(`Uploaded ${uploadedCount} of ${totalFiles}: ${fileName}`);
+                        for (const { uri: fileUri, localPath, fileName, relativePath } of lsFiles) {
+                            outputChannel.appendLine(`Uploading file: ${relativePath}`);
+                            try {
+                                await client.uploadFrom(localPath, fileName);
+                                sentFiles.push(localPath);
+                                uploadedCount++;
+                                outputChannel.appendLine(`Uploaded ${uploadedCount} of ${totalFiles}: ${relativePath}`);
+                            } catch (fileError) {
+                                const reason = fileError?.message || String(fileError);
+                                failedFiles.push({ uri: fileUri, fileName, localPath, relativePath, reason });
+                                outputChannel.appendLine(`FAILED uploading ${relativePath}: ${reason}`);
+                            }
                         }
 
                         completeProgress(`${uploadedCount} of ${totalFiles} files uploaded`);
@@ -1673,34 +1709,64 @@ async function f_uploadToRobot(uri, isFolder, knownRobot) {
                     }
                 } else {
                     // Single file upload
+                    totalAttempted = 1;
+                    const fileName = path.basename(selectedPath);
                     const totalBytes = getFileSize(selectedPath);
-                    outputChannel.appendLine(`Uploading file: ${path.basename(selectedPath)}`);
+                    outputChannel.appendLine(`Uploading file: ${fileName}`);
                     try {
                         const completeProgress = trackTransferProgress(client, progress, totalBytes, 'Uploading');
-                        await client.uploadFrom(selectedPath, path.basename(selectedPath));
-                        sentFiles.push(selectedPath);
-                        completeProgress('Upload complete');
+                        try {
+                            await client.uploadFrom(selectedPath, fileName);
+                            sentFiles.push(selectedPath);
+                            completeProgress('Upload complete');
+                        } catch (fileError) {
+                            const reason = fileError?.message || String(fileError);
+                            failedFiles.push({ uri, fileName, localPath: selectedPath, relativePath: fileName, reason });
+                            outputChannel.appendLine(`FAILED uploading ${fileName}: ${reason}`);
+                            completeProgress('Upload failed');
+                        }
                     } finally {
                         client.trackProgress();
                     }
                 }
-                
-                vscode.window.showInformationMessage(`File(s) uploaded successfully to ${ipAddress}`);
-                transfer = { kind: 'upload', operation: 'Upload', files: sentFiles, folder: directoryPath, robotName: robot.name, ip: ipAddress };
+
+                if (failedFiles.length === 0) {
+                    vscode.window.showInformationMessage(`File(s) uploaded successfully to ${ipAddress}`);
+                }
+                if (sentFiles.length > 0) {
+                    transfer = { kind: 'upload', operation: 'Upload', files: sentFiles, folder: directoryPath, robotName: robot.name, ip: ipAddress };
+                }
                 // While still connected: send the descriptions the user chose to save, or check whether they differ.
-                uploadRobot = { ip: ipAddress, port: robot.port, name: robot.name };
-                if (lsCheck === 'sendDescriptions') {
-                    progress.report({ message: 'Sending descriptions' });
-                    await sendDescriptionsAfterUpload(client, directoryPath, ipAddress, robot);
-                } else {
-                    progress.report({ message: 'Checking descriptions' });
-                    descriptionsReminder = await checkDescriptionsAfterUpload(client, directoryPath, ipAddress, robot);
+                if (sentFiles.length > 0) {
+                    if (lsCheck === 'sendDescriptions') {
+                        progress.report({ message: 'Sending descriptions' });
+                        await sendDescriptionsAfterUpload(client, directoryPath, ipAddress, robot);
+                    } else {
+                        progress.report({ message: 'Checking descriptions' });
+                        descriptionsReminder = await checkDescriptionsAfterUpload(client, directoryPath, ipAddress, robot);
+                    }
                 }
             }, knownRobot);
         }
     );
 
     // Follow-up questions run on their own so the command ends now, even if a notification is ignored.
+    if (failedFiles.length > 0) {
+        const summary = formatUploadFailureSummary({
+            totalCount: totalAttempted,
+            uploadedCount: totalAttempted - failedFiles.length,
+            failedFiles,
+            ipAddress: uploadRobot?.ip
+        });
+        inBackground('Upload failures', async () => {
+            const action = await vscode.window.showErrorMessage(summary, 'Retry Failed', 'Show Output');
+            if (action === 'Retry Failed') {
+                await f_uploadToRobot(uri, isFolder, uploadRobot || knownRobot, failedFiles.map(f => f.uri));
+            } else if (action === 'Show Output') {
+                outputChannel.show(true);
+            }
+        });
+    }
     if (transfer) {
         inBackground('Git', () => commitTransfer(transfer));
     }
@@ -2500,10 +2566,14 @@ async function openRobotList(resourceUri) {
  */
 function getRobotConfig() {
     const config = vscode.workspace.getConfiguration('robotFtp');
+    const rawTimeout = Number(config.get('connectionTimeoutMs', 10000));
+    const rawRetries = Number(config.get('connectionRetries', 2));
     return {
         port: config.get('port', 21),
         username: config.get('username', 'Administrator'),
-        password: config.get('password', '')
+        password: config.get('password', ''),
+        connectionTimeoutMs: Number.isFinite(rawTimeout) && rawTimeout >= 1000 ? rawTimeout : 10000,
+        connectionRetries: Number.isFinite(rawRetries) ? Math.min(5, Math.max(0, Math.floor(rawRetries))) : 2
     };
 }
 
