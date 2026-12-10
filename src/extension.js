@@ -5,7 +5,7 @@ const os = require('os');
 const fs = require('fs');
 const { createRenameLsCommand } = require('./renameLs');
 const { registerLsVerifier } = require('./lsVerifier');
-const { registerLsNavigation } = require('./lsNavigation');
+const { createActiveRobotController, probeExplorerPath, resolveQuickUploadTarget } = require('./activeRobot');
 const {
     IP_PATTERN, OTHER_OPTION, cleanRecentIps, addRecentIp, isValidPort, getProjectIpsPath,
     readProjectConfig, saveProjectRecentIp, saveProjectRobot, ensureProjectFile, buildIpOptions, folderChoices, robotForPath
@@ -31,6 +31,7 @@ const {
 const outputChannel = vscode.window.createOutputChannel("Robot File Sync");
 let extensionContext;
 let lsVerifier; // { checkFiles(uris) } from registerLsVerifier
+let activeRobotController;
 
 const EXTERNAL_SNIPPETS_STATE_KEY = 'robotFtp.externalSnippetsPath';
 const EXTERNAL_SNIPPETS_CONFIG_KEY = 'externalSnippetsFile';
@@ -197,6 +198,10 @@ async function activate(context) {
     outputChannel.show();
     lsVerifier = registerLsVerifier(vscode, context, outputChannel, { descriptionsFor: descriptionTextsFor });
     registerLineEndAutoClose(vscode, context);
+    activeRobotController = createActiveRobotController(vscode, context, outputChannel, {
+        readProjectRobots: workspaceRoot => readIpConfig(workspaceRoot).robots,
+        pickRobot: directoryPath => getRobotIp(directoryPath)
+    });
     context.subscriptions.push(vscode.commands.registerCommand(
         'extension.renameLsFile', createRenameLsCommand(vscode, outputChannel)
     ));
@@ -376,12 +381,47 @@ async function activate(context) {
         await f_uploadToRobot(uri, true); // true indicates it's a folder
     });
 
-    registerDescriptionHints(context);
-    registerLsNavigation(vscode, context, {
-        descriptionsFor: descriptionTextsFor,
-        descriptionSourcesFor,
-        readMergedDescriptions
+    const selectActiveRobotCommand = vscode.commands.registerCommand('extension.selectActiveRobot', async (resourceUri) => {
+        const targetPath = (resourceUri && resourceUri.scheme === 'file' && resourceUri.fsPath)
+            ? (fs.existsSync(resourceUri.fsPath) && fs.statSync(resourceUri.fsPath).isDirectory()
+                ? resourceUri.fsPath
+                : path.dirname(resourceUri.fsPath))
+            : (vscode.window.activeTextEditor?.document.uri.scheme === 'file'
+                ? path.dirname(vscode.window.activeTextEditor.document.uri.fsPath)
+                : (vscode.workspace.workspaceFolders?.[0]?.uri.fsPath || os.homedir()));
+        await activeRobotController.selectActiveRobot(targetPath);
     });
+
+    const quickUploadCommand = vscode.commands.registerCommand('extension.quickUpload', async (resourceUri) => {
+        const target = await resolveQuickUploadTarget({
+            resourceUri,
+            activeEditorDocument: vscode.window.activeTextEditor?.document,
+            probeExplorerPath: () => probeExplorerPath(vscode),
+            statFn: fsPath => fs.statSync(fsPath),
+            uriFactory: vscode.Uri.file
+        });
+        if (target.error) {
+            vscode.window.showErrorMessage(target.error);
+            return;
+        }
+        if (target.document?.isDirty) {
+            const saved = await target.document.save();
+            if (!saved || target.document.isDirty) {
+                vscode.window.showErrorMessage('Save the LS file before uploading.');
+                return;
+            }
+        }
+        let robot = activeRobotController.getActiveRobot();
+        if (!robot) {
+            robot = await activeRobotController.selectActiveRobot(target.directoryPath);
+            if (!robot) {
+                return;
+            }
+        }
+        await f_uploadToRobot(target.uri, target.isFolder, robot);
+    });
+
+    registerDescriptionHints(context);
 
     const listLsFilesAndInsert_Function = vscode.commands.registerCommand(
         "extension.listLsFilesAndInsert",
@@ -429,11 +469,15 @@ async function activate(context) {
     // Add all commands to the context subscriptions
     context.subscriptions.push( uploadFile_Function, 
                                 uploadFolder_Function, 
+                                selectActiveRobotCommand,
+                                quickUploadCommand,
                                 downloadAll_Function, 
                                 downloadLs_Function,
                                 updateLsFilesFromRobot_Function,
                                 updateSelectedFileFromRobot_Function,
                                 listLsFilesAndInsert_Function);
+
+    return { activeRobot: activeRobotController };
 }
 
 // ---- I/O and register description hints ----------------------------------
@@ -729,6 +773,8 @@ function updateDescriptionDecorations(editor) {
     const robotDecorations = [];
     const sharedDecorations = [];
     if (descriptions.size > 0) {
+        const workspaceRoot = sources.workspaceRoot;
+        const relative = filePath => path.relative(workspaceRoot, filePath).split(path.sep).join('/');
         for (let line = 0; line < editor.document.lineCount; line++) {
             for (const found of findDescriptionKeys(editor.document.lineAt(line).text)) {
                 const entry = descriptions.get(found.key);
@@ -736,9 +782,18 @@ function updateDescriptionDecorations(editor) {
                     continue;
                 }
                 const isShared = entry.source === 'shared';
+                const sourceText = isShared
+                    ? `shared (${relative(sources.sharedPath)})`
+                    : `${sources.robot.name} (${relative(sources.robotPath)})`;
+                const editArgs = encodeURIComponent(JSON.stringify([editor.document.uri.toString(), found.key]));
+                const hover = new vscode.MarkdownString(
+                    `**${found.key}** ${entry.text}\n\nFrom ${sourceText} · [Edit description](command:extension.setDescription?${editArgs})`
+                );
+                hover.isTrusted = { enabledCommands: ['extension.setDescription'] };
                 const decoration = {
                     range: new vscode.Range(line, found.start, line, found.end),
-                    renderOptions: { after: { contentText: ` ${entry.text}` } }
+                    renderOptions: { after: { contentText: ` ${entry.text}` } },
+                    hoverMessage: hover
                 };
                 (isShared ? sharedDecorations : robotDecorations).push(decoration);
             }
@@ -1549,7 +1604,7 @@ async function checkLsCommentsBeforeUpload(uris) {
 /**
  * Upload a file or folder to the robot.
  */
-async function f_uploadToRobot(uri, isFolder) {
+async function f_uploadToRobot(uri, isFolder, knownRobot) {
     if (!uri || !uri.fsPath) {
         vscode.window.showErrorMessage('Please select a file or folder to upload.');
         return;
@@ -1640,7 +1695,7 @@ async function f_uploadToRobot(uri, isFolder) {
                     progress.report({ message: 'Checking descriptions' });
                     descriptionsReminder = await checkDescriptionsAfterUpload(client, directoryPath, ipAddress, robot);
                 }
-            });
+            }, knownRobot);
         }
     );
 
@@ -2309,7 +2364,7 @@ async function saveRecentIp(workspaceRoot, ipAddress) {
     }
 }
 
-/** After a custom IP is entered, optionally save it as a named robot. Returns the port to use (undefined = setting). */
+/** After a custom IP is entered, optionally save it as a named robot. Returns `{ port, name }` when saved, or `undefined`. */
 async function offerToSaveRobot(workspaceRoot, directoryPath, ipAddress, robots) {
     const choice = await vscode.window.showQuickPick(
         [
@@ -2365,10 +2420,11 @@ async function offerToSaveRobot(workspaceRoot, directoryPath, ipAddress, robots)
     try {
         saveProjectRobot(workspaceRoot, { name: name.trim(), ip: ipAddress, folder: folderPick.folder, port });
         outputChannel.appendLine(`Saved robot ${name.trim()} (${ipAddress}) to ${getProjectIpsPath(workspaceRoot)}`);
+        return { port, name: name.trim() };
     } catch (error) {
         vscode.window.showErrorMessage(`Could not save the robot: ${error.message}`);
+        return undefined;
     }
-    return port;
 }
 
 /**
@@ -2393,6 +2449,7 @@ async function getRobotIp(directoryPath) {
 
     let ip = selected.ip;
     let port = selected.port;
+    let name = selected.robotName;
 
     if (selected.kind === OTHER_OPTION) {
         const customIp = await vscode.window.showInputBox({
@@ -2407,12 +2464,18 @@ async function getRobotIp(directoryPath) {
 
         ip = customIp;
         if (workspaceRoot) {
-            port = await offerToSaveRobot(workspaceRoot, directoryPath, ip, robots);
+            const saved = await offerToSaveRobot(workspaceRoot, directoryPath, ip, robots);
+            port = saved?.port ?? port;
+            name = saved?.name ?? name;
         }
     }
 
     await saveRecentIp(workspaceRoot, ip);
-    return { ip, port, name: selected.robotName };
+    const result = { ip, port, name };
+    if (activeRobotController) {
+        await activeRobotController.setActiveRobot(result);
+    }
+    return result;
 }
 
 async function openRobotList(resourceUri) {

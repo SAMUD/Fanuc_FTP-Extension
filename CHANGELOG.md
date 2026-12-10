@@ -6,6 +6,16 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-10
+
+- **LS Editor navigation, hover, and outline:**
+  - **Go to Definition (`F12` / `Ctrl+Click`)** in `.ls` files: jump from `P[n]` to its `/POS` definition, from `JMP LBL[n]` to `LBL[n]` in `/MN`, and from `CALL <PROG>` / `RUN <PROG>` to the matching `.ls` program (preferring the current folder, then the robot's folder/backup tree, then the workspace).
+  - **Hover tooltips**: hover `P[n]` in `/MN` to preview its `/POS` comment, `UF`/`UT`/`CONFIG`, and coordinates; hover I/O and register references (`DI`, `DO`, `RI`, `RO`, `AI`, `AO`, `GI`, `GO`, `UI`, `UO`, `R`, `PR`, `SR`, `F`) to see their CSV description, source file, and an **Edit description** link.
+  - **Document Outline (`Ctrl+Shift+O` / Outline view)**: lists `/PROG`, `/ATTR`, `/MN`, and `/POS` sections, with `LBL[n]` definitions and `CALL`/`RUN` calls nested under `/MN`.
+- **Active robot status bar and Quick Upload:**
+  - **Status-bar active robot indicator**: shows the active robot (`Select Robot` when unset, or `<name> (<ip>)` / `<ip>`) on the left side of the status bar. Click it (or run **Robot FTP: Select Active Robot**) to switch robots; any FTP transfer also sets the active robot, and edits to `.vscode/robot-ftp.json` update it automatically.
+  - **Quick Upload (`Ctrl+Alt+U` / `Cmd+Alt+U`)**: uploads the active `.ls` editor (saving unsaved edits first) or the focused `.ls` file / folder in Explorer directly to the active robot (**MNAutomation → Send to Robot → Quick Upload to Robot**), skipping the robot picker when an active robot is already set. The keybinding is rebindable in VS Code Keyboard Shortcuts.
+
 ## [0.11.2] - 2026-12-04
 
 - Integration tests (`test/integration/`, run by `npm test`) in a fixture workspace: the context-menu Send Descriptions asks for the robot, LS comment diagnostics, Set Description and Update Descriptions finish when their notification is ignored, the comment check before Send This LS File, and `:` / `;` auto-close. `npm run test:unit` runs only the unit tests.
