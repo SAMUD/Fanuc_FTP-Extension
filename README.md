@@ -23,6 +23,7 @@ This Visual Studio Code extension allows you to interact with a Fanuc robot via 
 
 ### I/O and Register Descriptions:
 - Show a description after `DI`, `DO`, `RI`, `RO`, `AI`, `AO`, `GI`, `GO`, `UI`, `UO`, `R`, `PR`, `SR`, and `F` references, e.g. `DO[1 Clamp closed]`.
+- Autocomplete I/O and register references by index or description text when typing `DO[`, `DI[`, `R[`, `PR[`, etc., using `shared.csv` and `<robot>.csv`.
 - One CSV file per named robot, plus an optional shared file for all robots. **Tan** descriptions come from the robot's own file and **pink** descriptions come from the shared file (see [What the colors mean](#what-the-colors-mean)).
 - Descriptions reload automatically when the CSV files are saved.
 
@@ -142,6 +143,11 @@ What to do: remove the extra `:` so the line reads `1: !------------------------
 Lines that start with `:` and have no line number, such as `   :  !-----MAIN PROGRAM----- ;` or the second line of a circular move, are fine.
 
 Every check in the rules file works the same way: `"severity"` is `"critical"`, `"error"` or `"warning"` (see [Severity levels](#severity-levels)), and `"enabled"` turns it on or off.
+
+Additional built-in LS checks (configurable in `lsVerifierRules.json`):
+- **`controlFlow`** (`error`): verifies `IF ... THEN` / `ELSE` / `ENDIF` and `FOR` / `ENDFOR` nesting and closing.
+- **`duplicatePositions`** (`error`): flags duplicate `P[n]` definitions in `/POS`.
+- **`unusedSymbols`** (`warning`): warns on `LBL[n]` definitions without a `JMP` target (skipped when indirect jumps are used) and `/POS` `P[n]` entries not referenced in `/MN`.
 
 ### Check before upload
 

@@ -6,6 +6,15 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
+- **Description autocompletion (#2):**
+  - Typing an I/O or register prefix (`DO[`, `DI[`, `R[`, `PR[`, `F[`, etc.) in `.ls` files now suggests matching entries from `.vscode/descriptions/shared.csv` and `.vscode/descriptions/<robot>.csv`, searchable by both index and description text.
+- **Extended LS Verifier checks (#3):**
+  - **`controlFlow`** (`error`): checks that `IF ... THEN` / `ELSE` / `ENDIF` and `FOR` / `ENDFOR` blocks are closed and properly nested (without false positives on single-line `IF ...,...` or `SELECT` `ELSE,...`).
+  - **`duplicatePositions`** (`error`): detects duplicate `P[n]` definitions in `/POS`.
+  - **`unusedSymbols`** (`warning`): warns about `LBL[n]` definitions never targeted by `JMP` (unless an indirect `JMP LBL[...]` is present) and `/POS` `P[n]` entries never referenced in `/MN`.
+
 ## [0.12.0] - 2026-12-10
 
 - **LS Editor navigation, hover, and outline:**
