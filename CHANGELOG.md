@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.15.5] - 2026-12-11
+
+- Added **Robot FTP: Go to Previous Usage** (`Ctrl+Shift+F` / `Cmd+Shift+F`) and **Robot FTP: Go to Next Usage** (`Ctrl+Shift+G` / `Cmd+Shift+G`) in `.ls` editors to step directly through all project-wide usages of a register, I/O, `P[n]`, `LBL[n]`, or `CALL <PROG>`.
+
 ## [0.15.4] - 2026-12-11
 
 - Fixed: post-upload description sync (`planDescriptionPush`) no longer repeatedly prompts to re-send descriptions that the Fanuc controller truncates (e.g. 16-character `PR` comments like `"J12_Off_StartFue"` for `"J12_Off_StartFueg"`).

@@ -445,8 +445,59 @@ function formatWriteHoverMarkdown(writes, workspaceRoot, maxItems = 6) {
 }
 
 /**
+ * Finds the next or previous reference in `refs` relative to `(currentUriStr, currentLine, currentChar)`,
+ * wrapping around at the start/end of the sorted list. Returns `{ targetRef, index, total }` or `undefined`.
+ */
+function findAdjacentReference(refs, currentUriStr, currentLine, currentChar, direction) {
+    if (!Array.isArray(refs) || refs.length === 0) {
+        return undefined;
+    }
+    const sorted = [...refs].sort((a, b) => {
+        const aUri = a.uri.toString();
+        const bUri = b.uri.toString();
+        if (aUri !== bUri) {
+            return (a.uri.fsPath || aUri).localeCompare(b.uri.fsPath || bUri);
+        }
+        return (a.line - b.line) || (a.start - b.start);
+    });
+
+    const exactIdx = sorted.findIndex(r =>
+        r.uri.toString() === currentUriStr
+        && r.line === currentLine
+        && currentChar >= r.start
+        && currentChar <= r.end
+    );
+
+    let nextIdx;
+    if (exactIdx >= 0) {
+        nextIdx = direction === 'previous'
+            ? (exactIdx - 1 + sorted.length) % sorted.length
+            : (exactIdx + 1) % sorted.length;
+    } else if (direction === 'previous') {
+        const before = sorted.map((r, i) => ({ r, i })).filter(({ r }) =>
+            r.uri.toString() === currentUriStr
+            && (r.line < currentLine || (r.line === currentLine && r.start < currentChar))
+        );
+        nextIdx = before.length > 0 ? before[before.length - 1].i : sorted.length - 1;
+    } else {
+        const afterIdx = sorted.findIndex(r =>
+            r.uri.toString() === currentUriStr
+            && (r.line > currentLine || (r.line === currentLine && r.start > currentChar))
+        );
+        nextIdx = afterIdx >= 0 ? afterIdx : 0;
+    }
+
+    return {
+        targetRef: sorted[nextIdx],
+        index: nextIdx,
+        total: sorted.length
+    };
+}
+
+/**
  * Registers ReferenceProvider (`Shift+F12`), DocumentHighlightProvider (Read/Write),
- * `extension.findWriteReferences`, and `extension.goToWriteOrRead`.
+ * `extension.findWriteReferences`, `extension.goToWriteOrRead`,
+ * `extension.previousReference`, and `extension.nextReference`.
  */
 function registerLsReferences(vscode, context) {
     const selector = { language: 'fanuctp' };
@@ -598,10 +649,52 @@ function registerLsReferences(vscode, context) {
         targetEditor.revealRange(range, vscode.TextEditorRevealType.InCenter);
     });
 
+    async function jumpAdjacentReference(direction) {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor || editor.document.languageId !== 'fanuctp') {
+            vscode.window.showInformationMessage('Open an .ls file and place the cursor on a register, I/O, position, label, or CALL target.');
+            return;
+        }
+        const cursor = editor.selection.active;
+        const lines = editor.document.getText().split(/\r?\n/);
+        const target = detectReferenceTarget(lines, cursor.line, cursor.character);
+        if (!target) {
+            vscode.window.showInformationMessage('Place the cursor on PR[n], R[n], DO[n], P[n], LBL[n], or CALL <PROG>.');
+            return;
+        }
+
+        const refs = await collectProjectReferences(vscode, editor.document, target);
+        const adjacent = findAdjacentReference(
+            refs,
+            editor.document.uri.toString(),
+            cursor.line,
+            cursor.character,
+            direction
+        );
+        if (!adjacent) {
+            vscode.window.showInformationMessage(`No references found for ${target.label}.`);
+            return;
+        }
+
+        const { targetRef, index, total } = adjacent;
+        const doc = await vscode.workspace.openTextDocument(targetRef.uri);
+        const targetEditor = await vscode.window.showTextDocument(doc);
+        const range = new vscode.Range(targetRef.line, targetRef.start, targetRef.line, targetRef.end);
+        targetEditor.selection = new vscode.Selection(range.start, range.end);
+        targetEditor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+        vscode.window.setStatusBarMessage(
+            `${target.label} [${targetRef.access.toUpperCase()}] (${index + 1}/${total})`,
+            3000
+        );
+    }
+
+    const previousRefCommand = vscode.commands.registerCommand('extension.previousReference', () => jumpAdjacentReference('previous'));
+    const nextRefCommand = vscode.commands.registerCommand('extension.nextReference', () => jumpAdjacentReference('next'));
+
     const refReg = vscode.languages.registerReferenceProvider(selector, refProvider);
     const hlReg = vscode.languages.registerDocumentHighlightProvider(selector, highlightProvider);
-    context.subscriptions.push(refReg, hlReg, findWritesCommand, goToOppositeCommand);
-    return { refReg, hlReg, findWritesCommand, goToOppositeCommand };
+    context.subscriptions.push(refReg, hlReg, findWritesCommand, goToOppositeCommand, previousRefCommand, nextRefCommand);
+    return { refReg, hlReg, findWritesCommand, goToOppositeCommand, previousRefCommand, nextRefCommand };
 }
 
 module.exports = {
@@ -610,6 +703,7 @@ module.exports = {
     findReferencesInText,
     collectProjectReferences,
     findOppositeAccesses,
+    findAdjacentReference,
     findWritesForKey,
     formatWriteHoverMarkdown,
     registerLsReferences

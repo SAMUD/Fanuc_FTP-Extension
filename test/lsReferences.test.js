@@ -5,6 +5,7 @@ const {
     findReferencesInText,
     collectProjectReferences,
     findOppositeAccesses,
+    findAdjacentReference,
     findWritesForKey,
     formatWriteHoverMarkdown,
     registerLsReferences
@@ -191,8 +192,13 @@ suite('LS Cross-References (Issue #12)', () => {
 
         assert.ok(registeredRef);
         assert.ok(registeredHl);
-        assert.deepStrictEqual(registeredCmds.map(c => c.id), ['extension.findWriteReferences', 'extension.goToWriteOrRead']);
-        assert.strictEqual(context.subscriptions.length, 4);
+        assert.deepStrictEqual(registeredCmds.map(c => c.id), [
+            'extension.findWriteReferences',
+            'extension.goToWriteOrRead',
+            'extension.previousReference',
+            'extension.nextReference'
+        ]);
+        assert.strictEqual(context.subscriptions.length, 6);
 
         const doc = {
             uri: { fsPath: 'd:\\proj\\A.LS', toString: () => 'file:///d:/proj/A.LS' },
@@ -251,5 +257,30 @@ suite('LS Cross-References (Issue #12)', () => {
         assert.ok(md.includes('[Robot/A.LS:3](file:///d:/proj/Robot/A.LS#L3)'));
         assert.ok(md.includes('`1:  PR[33]=LPOS ;`'));
         assert.strictEqual(formatWriteHoverMarkdown([], 'd:\\proj'), '');
+    });
+
+    test('findAdjacentReference steps forward and backward with wrap-around across files', () => {
+        const uriA = { fsPath: 'd:\\proj\\A.LS', toString: () => 'file:///d:/proj/A.LS' };
+        const uriB = { fsPath: 'd:\\proj\\B.LS', toString: () => 'file:///d:/proj/B.LS' };
+        const refs = [
+            { uri: uriB, line: 4, start: 6, end: 12, access: 'read' },
+            { uri: uriA, line: 2, start: 6, end: 12, access: 'write' },
+            { uri: uriA, line: 8, start: 6, end: 12, access: 'read' }
+        ];
+
+        // Sorted order: A:2 (0), A:8 (1), B:4 (2)
+        const next1 = findAdjacentReference(refs, 'file:///d:/proj/A.LS', 2, 8, 'next');
+        assert.strictEqual(next1.index, 1);
+        assert.strictEqual(next1.targetRef.line, 8);
+
+        // Wrap around from last (B:4) to first (A:2)
+        const nextWrap = findAdjacentReference(refs, 'file:///d:/proj/B.LS', 4, 8, 'next');
+        assert.strictEqual(nextWrap.index, 0);
+        assert.strictEqual(nextWrap.targetRef.line, 2);
+
+        // Previous from first (A:2) wraps to last (B:4)
+        const prevWrap = findAdjacentReference(refs, 'file:///d:/proj/A.LS', 2, 8, 'previous');
+        assert.strictEqual(prevWrap.index, 2);
+        assert.strictEqual(prevWrap.targetRef.uri, uriB);
     });
 });
