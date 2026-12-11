@@ -6,6 +6,13 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-11
+
+- **LS Cross-References & Read/Write Highlighting (#12):**
+  - **Find All References (`Shift+F12`):** find all uses of I/Os and registers (`PR[33]`, `PR[33,1]`, `R[10]`, `DO[5]`, …) and `CALL`/`RUN`/`/PROG` targets across the entire workspace, or `P[n]` / `LBL[n]` within the current file (ignoring remarks and strings).
+  - **Read/Write Document Highlights:** clicking an I/O, register, `P[n]`, `LBL[n]`, or `CALL` highlights all occurrences in the active file, distinguishing **Write** (assignments like `PR[33]=...`, `DO[5]=ON`, `FOR R[1]=...`) from **Read** (motion targets, `IF` comparisons, `WAIT`).
+  - **Command `Robot FTP: Find Writes / References`:** opens a QuickPick of all workspace references with `WRITE`/`READ` badges (writes sorted first) for jumping straight to where a register or I/O is written or read.
+
 ## [0.14.0] - 2026-12-10
 
 - **Recursive folder upload (#5):**

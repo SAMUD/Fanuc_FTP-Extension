@@ -6,6 +6,7 @@ const fs = require('fs');
 const { createRenameLsCommand } = require('./renameLs');
 const { registerLsVerifier } = require('./lsVerifier');
 const { registerLsNavigation } = require('./lsNavigation');
+const { registerLsReferences } = require('./lsReferences');
 const { registerDescriptionCompletion } = require('./descriptionCompletion');
 const {
     collectLsFilesRecursive,
@@ -435,6 +436,7 @@ async function activate(context) {
         descriptionSourcesFor,
         readMergedDescriptions
     });
+    registerLsReferences(vscode, context);
     registerDescriptionCompletion(vscode, context, {
         descriptionSourcesFor,
         readMergedDescriptions,
