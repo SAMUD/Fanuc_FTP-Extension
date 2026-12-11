@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-11
+
+- Added default keyboard shortcut `Ctrl+Alt+R` (`Cmd+Alt+R` on Mac) for **Robot FTP: Find Writes / References** (`extension.findWriteReferences`) in `.ls` editors.
+
 ## [0.15.0] - 2026-12-11
 
 - **LS Cross-References & Read/Write Highlighting (#12):**

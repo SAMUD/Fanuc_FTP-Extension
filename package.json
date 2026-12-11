@@ -3,7 +3,7 @@
   "displayName": "Robot FTP",
   "description": "VSCODE extension to FTP *.ls file to Fanuc Robot",
   "publisher": "CoreyApplegate",
-  "version": "0.15.0",
+  "version": "0.15.1",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -201,6 +201,12 @@
         "key": "ctrl+alt+u",
         "mac": "cmd+alt+u",
         "when": "(editorTextFocus && editorLangId == fanuctp) || (filesExplorerFocus && (explorerResourceIsFolder || resourceExtname =~ /\\.ls$/i))"
+      },
+      {
+        "command": "extension.findWriteReferences",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorTextFocus && editorLangId == fanuctp"
       }
     ],
     "colors": [
