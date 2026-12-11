@@ -407,6 +407,44 @@ function findOppositeAccesses(refs, currentUriStr, currentLine, currentChar) {
 }
 
 /**
+ * Finds all write accesses for a register/I/O key (e.g. `PR[33]`, `R[10]`, `DO[5]`) across the project.
+ */
+async function findWritesForKey(vscode, document, key, token) {
+    const refs = await collectProjectReferences(
+        vscode,
+        document,
+        { kind: 'reg', key, label: key, workspaceWide: true },
+        token
+    );
+    return refs.filter(r => r.access === 'write');
+}
+
+/**
+ * Formats write accesses as a Markdown section for Hover tooltips.
+ */
+function formatWriteHoverMarkdown(writes, workspaceRoot, maxItems = 6) {
+    if (!Array.isArray(writes) || writes.length === 0) {
+        return '';
+    }
+    const lines = ['**Written at:**'];
+    for (const ref of writes.slice(0, maxItems)) {
+        const fsPath = ref.uri?.fsPath || '';
+        const relPath = workspaceRoot && fsPath
+            ? path.relative(workspaceRoot, fsPath).split(path.sep).join('/')
+            : path.basename(fsPath || 'file');
+        const lineNum = ref.line + 1;
+        const targetUri = ref.uri?.toString ? `${ref.uri.toString()}#L${lineNum}` : '';
+        const safeCode = String(ref.lineText || '').replace(/`/g, "'");
+        const locationText = targetUri ? `[${relPath}:${lineNum}](${targetUri})` : `${relPath}:${lineNum}`;
+        lines.push(`- ${locationText}: \`${safeCode}\``);
+    }
+    if (writes.length > maxItems) {
+        lines.push(`- _+${writes.length - maxItems} more — press \`Ctrl+Alt+R\` to view all_`);
+    }
+    return lines.join('\n');
+}
+
+/**
  * Registers ReferenceProvider (`Shift+F12`), DocumentHighlightProvider (Read/Write),
  * `extension.findWriteReferences`, and `extension.goToWriteOrRead`.
  */
@@ -572,5 +610,7 @@ module.exports = {
     findReferencesInText,
     collectProjectReferences,
     findOppositeAccesses,
+    findWritesForKey,
+    formatWriteHoverMarkdown,
     registerLsReferences
 };

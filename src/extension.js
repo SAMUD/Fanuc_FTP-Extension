@@ -6,7 +6,7 @@ const fs = require('fs');
 const { createRenameLsCommand } = require('./renameLs');
 const { registerLsVerifier } = require('./lsVerifier');
 const { registerLsNavigation } = require('./lsNavigation');
-const { registerLsReferences } = require('./lsReferences');
+const { registerLsReferences, findWritesForKey, formatWriteHoverMarkdown } = require('./lsReferences');
 const { registerDescriptionCompletion } = require('./descriptionCompletion');
 const {
     collectLsFilesRecursive,
@@ -434,7 +434,12 @@ async function activate(context) {
     registerLsNavigation(vscode, context, {
         descriptionsFor: descriptionTextsFor,
         descriptionSourcesFor,
-        readMergedDescriptions
+        readMergedDescriptions,
+        findWritesForHover: async (document, key, token) => {
+            const writes = await findWritesForKey(vscode, document, key, token);
+            const workspaceRoot = vscode.workspace.getWorkspaceFolder(document.uri)?.uri.fsPath;
+            return formatWriteHoverMarkdown(writes, workspaceRoot);
+        }
     });
     registerLsReferences(vscode, context);
     registerDescriptionCompletion(vscode, context, {

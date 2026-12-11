@@ -29,5 +29,12 @@ suite('LS Cross-References (integration)', () => {
         const callPos = new vscode.Position(35, doc.lineAt(35).text.indexOf('SUB') + 1);
         const callRefs = await vscode.commands.executeCommand('vscode.executeReferenceProvider', navUri, callPos);
         assert.ok(callRefs.some(loc => /SUB\.LS$/i.test(loc.uri.fsPath)), 'Expected reference to SUB.LS /PROG header');
+
+        // Hover on R[10] in line 35 (0-based 34): "  10:  IF R[10]=0,JMP LBL[1] ;" shows Written at
+        const rReadPos = new vscode.Position(34, doc.lineAt(34).text.indexOf('R[10]') + 1);
+        const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', navUri, rReadPos);
+        const hoverText = hovers.flatMap(h => h.contents.map(c => (typeof c === 'string' ? c : c.value))).join('\n');
+        assert.ok(hoverText.includes('**Written at:**'), 'Expected Hover on R[10] to show write locations');
+        assert.ok(hoverText.includes('R[10]=R[10]+1'), 'Expected Hover on R[10] to show the write statement');
     });
 });

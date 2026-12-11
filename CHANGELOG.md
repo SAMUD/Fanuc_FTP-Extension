@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-12-11
+
+- **Hover write-access preview:** hovering over any register or I/O reference (`PR[n]`, `R[n]`, `DO[n]`, etc.) now also displays where it is written across the project (`**Written at:**` with clickable file/line links and the exact assignment statement), even if no CSV description exists.
+
 ## [0.15.2] - 2026-12-11
 
 - Added **Robot FTP: Go to Write / Read Access** (`Ctrl+Alt+G` / `Cmd+Alt+G`, and in the editor context menu): when on a Read access, jumps directly to the Write access (or lets you pick if multiple Writes exist), and vice versa (TIA Portal-style cross-reference jump).

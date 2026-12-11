@@ -5,6 +5,8 @@ const {
     findReferencesInText,
     collectProjectReferences,
     findOppositeAccesses,
+    findWritesForKey,
+    formatWriteHoverMarkdown,
     registerLsReferences
 } = require('../src/lsReferences');
 
@@ -226,5 +228,28 @@ suite('LS Cross-References (Issue #12)', () => {
         assert.strictEqual(fromWrite.targetAccess, 'read');
         assert.strictEqual(fromWrite.matches.length, 1);
         assert.strictEqual(fromWrite.matches[0].line, 4);
+    });
+
+    test('findWritesForKey and formatWriteHoverMarkdown preview write locations for hover', async () => {
+        const docA = {
+            uri: { fsPath: 'd:\\proj\\Robot\\A.LS', toString: () => 'file:///d:/proj/Robot/A.LS' },
+            getText: () => '/PROG A\n/MN\n  1:  PR[33]=LPOS ;\n  2:  L PR[33] 100mm/sec FINE ;\n/END'
+        };
+        const mockVscode = {
+            workspace: {
+                textDocuments: [docA],
+                async findFiles() { return [docA.uri]; }
+            }
+        };
+
+        const writes = await findWritesForKey(mockVscode, docA, 'PR[33]');
+        assert.strictEqual(writes.length, 1);
+        assert.strictEqual(writes[0].line, 2);
+
+        const md = formatWriteHoverMarkdown(writes, 'd:\\proj');
+        assert.ok(md.includes('**Written at:**'));
+        assert.ok(md.includes('[Robot/A.LS:3](file:///d:/proj/Robot/A.LS#L3)'));
+        assert.ok(md.includes('`1:  PR[33]=LPOS ;`'));
+        assert.strictEqual(formatWriteHoverMarkdown([], 'd:\\proj'), '');
     });
 });
