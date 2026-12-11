@@ -4,6 +4,7 @@ const {
     classifyRegAccess,
     findReferencesInText,
     collectProjectReferences,
+    findOppositeAccesses,
     registerLsReferences
 } = require('../src/lsReferences');
 
@@ -156,7 +157,7 @@ suite('LS Cross-References (Issue #12)', () => {
     test('registerLsReferences registers ReferenceProvider, DocumentHighlightProvider, and findWriteReferences command', async () => {
         let registeredRef;
         let registeredHl;
-        let registeredCmd;
+        const registeredCmds = [];
         class Location {
             constructor(uri, range) { this.uri = uri; this.range = range; }
         }
@@ -176,7 +177,7 @@ suite('LS Cross-References (Issue #12)', () => {
                 registerDocumentHighlightProvider(_sel, provider) { registeredHl = provider; return { dispose() {} }; }
             },
             commands: {
-                registerCommand(id, fn) { registeredCmd = { id, fn }; return { dispose() {} }; }
+                registerCommand(id, fn) { registeredCmds.push({ id, fn }); return { dispose() {} }; }
             },
             workspace: {
                 textDocuments: [],
@@ -188,8 +189,8 @@ suite('LS Cross-References (Issue #12)', () => {
 
         assert.ok(registeredRef);
         assert.ok(registeredHl);
-        assert.strictEqual(registeredCmd.id, 'extension.findWriteReferences');
-        assert.strictEqual(context.subscriptions.length, 3);
+        assert.deepStrictEqual(registeredCmds.map(c => c.id), ['extension.findWriteReferences', 'extension.goToWriteOrRead']);
+        assert.strictEqual(context.subscriptions.length, 4);
 
         const doc = {
             uri: { fsPath: 'd:\\proj\\A.LS', toString: () => 'file:///d:/proj/A.LS' },
@@ -202,5 +203,28 @@ suite('LS Cross-References (Issue #12)', () => {
 
         const locs = await registeredRef.provideReferences(doc, { line: 3, character: 8 });
         assert.strictEqual(locs.length, 2);
+    });
+
+    test('findOppositeAccesses jumps from read to write and from write to read', () => {
+        const uriA = { toString: () => 'file:///d:/proj/A.LS' };
+        const uriB = { toString: () => 'file:///d:/proj/B.LS' };
+        const refs = [
+            { uri: uriA, line: 2, start: 6, end: 12, access: 'write', lineText: 'PR[33]=LPOS ;' },
+            { uri: uriB, line: 4, start: 6, end: 12, access: 'read', lineText: 'L PR[33] 100mm/sec FINE ;' }
+        ];
+
+        // Cursor on read -> returns write
+        const fromRead = findOppositeAccesses(refs, 'file:///d:/proj/B.LS', 4, 8);
+        assert.strictEqual(fromRead.currentAccess, 'read');
+        assert.strictEqual(fromRead.targetAccess, 'write');
+        assert.strictEqual(fromRead.matches.length, 1);
+        assert.strictEqual(fromRead.matches[0].line, 2);
+
+        // Cursor on write -> returns read
+        const fromWrite = findOppositeAccesses(refs, 'file:///d:/proj/A.LS', 2, 8);
+        assert.strictEqual(fromWrite.currentAccess, 'write');
+        assert.strictEqual(fromWrite.targetAccess, 'read');
+        assert.strictEqual(fromWrite.matches.length, 1);
+        assert.strictEqual(fromWrite.matches[0].line, 4);
     });
 });

@@ -20,7 +20,7 @@ This Visual Studio Code extension allows you to interact with a Fanuc robot via 
 
 ### LS Navigation, Hover, and Outline:
 - **Go to Definition (`F12` / `Ctrl+Click`):** jump from `P[n]` to `/POS`, `JMP LBL[n]` to `LBL[n]`, and `CALL <PROG>` / `RUN <PROG>` to the target `.ls` file.
-- **Cross-References (`Shift+F12`) & Read/Write Highlighting:** find all project-wide uses of I/Os, registers (`PR[n]`, `R[n]`, `DO[n]`, …), and `CALL <PROG>` (or file-local `P[n]` / `LBL[n]`), with automatic Read vs. Write highlighting and **Robot FTP: Find Writes / References** (`Ctrl+Alt+R` / `Cmd+Alt+R`, also in the editor context menu).
+- **Cross-References (`Shift+F12`) & Read/Write Highlighting:** find all project-wide uses of I/Os, registers (`PR[n]`, `R[n]`, `DO[n]`, …), and `CALL <PROG>` (or file-local `P[n]` / `LBL[n]`), with automatic Read vs. Write highlighting, **Robot FTP: Find Writes / References** (`Ctrl+Alt+R` / `Cmd+Alt+R`), and **Robot FTP: Go to Write / Read Access** (`Ctrl+Alt+G` / `Cmd+Alt+G`, jumps from Read → Write or Write → Read).
 - **Hover tooltips:** preview `/POS` coordinates on `P[n]` references and view/edit CSV descriptions on I/O and register references.
 - **Document Outline:** browse `/PROG`, `/ATTR`, `/MN` (with nested labels and calls), and `/POS` in the Outline view or with `Ctrl+Shift+O`.
 

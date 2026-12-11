@@ -390,7 +390,25 @@ async function collectProjectReferences(vscode, document, target, token) {
 }
 
 /**
- * Registers ReferenceProvider (`Shift+F12`), DocumentHighlightProvider (Read/Write), and `extension.findWriteReferences`.
+ * Given all project references and the cursor position, determines the current access
+ * ('read' | 'write') and returns all opposite-access matches.
+ */
+function findOppositeAccesses(refs, currentUriStr, currentLine, currentChar) {
+    const current = refs.find(r =>
+        r.uri.toString() === currentUriStr
+        && r.line === currentLine
+        && currentChar >= r.start
+        && currentChar <= r.end
+    );
+    const currentAccess = current?.access || 'read';
+    const targetAccess = currentAccess === 'write' ? 'read' : 'write';
+    const matches = refs.filter(r => r.access === targetAccess);
+    return { currentAccess, targetAccess, matches };
+}
+
+/**
+ * Registers ReferenceProvider (`Shift+F12`), DocumentHighlightProvider (Read/Write),
+ * `extension.findWriteReferences`, and `extension.goToWriteOrRead`.
  */
 function registerLsReferences(vscode, context) {
     const selector = { language: 'fanuctp' };
@@ -484,10 +502,68 @@ function registerLsReferences(vscode, context) {
         targetEditor.revealRange(range, vscode.TextEditorRevealType.InCenter);
     });
 
+    const goToOppositeCommand = vscode.commands.registerCommand('extension.goToWriteOrRead', async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor || editor.document.languageId !== 'fanuctp') {
+            vscode.window.showInformationMessage('Open an .ls file and place the cursor on a register, I/O, position, label, or CALL target.');
+            return;
+        }
+        const cursor = editor.selection.active;
+        const lines = editor.document.getText().split(/\r?\n/);
+        const target = detectReferenceTarget(lines, cursor.line, cursor.character);
+        if (!target) {
+            vscode.window.showInformationMessage('Place the cursor on PR[n], R[n], DO[n], P[n], LBL[n], or CALL <PROG>.');
+            return;
+        }
+
+        const refs = await collectProjectReferences(vscode, editor.document, target);
+        const { targetAccess, matches } = findOppositeAccesses(
+            refs,
+            editor.document.uri.toString(),
+            cursor.line,
+            cursor.character
+        );
+
+        if (matches.length === 0) {
+            vscode.window.showInformationMessage(`No ${targetAccess} access found for ${target.label}.`);
+            return;
+        }
+
+        let chosen = matches[0];
+        if (matches.length > 1) {
+            const workspaceRoot = vscode.workspace.getWorkspaceFolder(editor.document.uri)?.uri.fsPath;
+            const items = matches.map(ref => {
+                const relPath = workspaceRoot
+                    ? path.relative(workspaceRoot, ref.uri.fsPath).split(path.sep).join('/')
+                    : path.basename(ref.uri.fsPath);
+                const tag = ref.access === 'write' ? '$(edit) WRITE' : '$(eye) READ';
+                return {
+                    label: `${tag}  ${relPath}:${ref.line + 1}`,
+                    description: ref.lineText,
+                    ref
+                };
+            });
+            const picked = await vscode.window.showQuickPick(items, {
+                placeHolder: `Go to ${targetAccess} access for ${target.label} (${matches.length} found)`,
+                matchOnDescription: true
+            });
+            if (!picked) {
+                return;
+            }
+            chosen = picked.ref;
+        }
+
+        const doc = await vscode.workspace.openTextDocument(chosen.uri);
+        const targetEditor = await vscode.window.showTextDocument(doc);
+        const range = new vscode.Range(chosen.line, chosen.start, chosen.line, chosen.end);
+        targetEditor.selection = new vscode.Selection(range.start, range.end);
+        targetEditor.revealRange(range, vscode.TextEditorRevealType.InCenter);
+    });
+
     const refReg = vscode.languages.registerReferenceProvider(selector, refProvider);
     const hlReg = vscode.languages.registerDocumentHighlightProvider(selector, highlightProvider);
-    context.subscriptions.push(refReg, hlReg, findWritesCommand);
-    return { refReg, hlReg, findWritesCommand };
+    context.subscriptions.push(refReg, hlReg, findWritesCommand, goToOppositeCommand);
+    return { refReg, hlReg, findWritesCommand, goToOppositeCommand };
 }
 
 module.exports = {
@@ -495,5 +571,6 @@ module.exports = {
     classifyRegAccess,
     findReferencesInText,
     collectProjectReferences,
+    findOppositeAccesses,
     registerLsReferences
 };

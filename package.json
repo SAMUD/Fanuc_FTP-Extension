@@ -3,7 +3,7 @@
   "displayName": "Robot FTP",
   "description": "VSCODE extension to FTP *.ls file to Fanuc Robot",
   "publisher": "CoreyApplegate",
-  "version": "0.15.1",
+  "version": "0.15.2",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -187,6 +187,10 @@
       {
         "command": "extension.findWriteReferences",
         "title": "Robot FTP: Find Writes / References"
+      },
+      {
+        "command": "extension.goToWriteOrRead",
+        "title": "Robot FTP: Go to Write / Read Access"
       }
     ],
     "keybindings": [
@@ -206,6 +210,12 @@
         "command": "extension.findWriteReferences",
         "key": "ctrl+alt+r",
         "mac": "cmd+alt+r",
+        "when": "editorTextFocus && editorLangId == fanuctp"
+      },
+      {
+        "command": "extension.goToWriteOrRead",
+        "key": "ctrl+alt+g",
+        "mac": "cmd+alt+g",
         "when": "editorTextFocus && editorLangId == fanuctp"
       }
     ],
@@ -270,6 +280,11 @@
         },
         {
           "command": "extension.findWriteReferences",
+          "when": "editorLangId == fanuctp",
+          "group": "fanucHelpers"
+        },
+        {
+          "command": "extension.goToWriteOrRead",
           "when": "editorLangId == fanuctp",
           "group": "fanucHelpers"
         }

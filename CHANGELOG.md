@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-11
+
+- Added **Robot FTP: Go to Write / Read Access** (`Ctrl+Alt+G` / `Cmd+Alt+G`, and in the editor context menu): when on a Read access, jumps directly to the Write access (or lets you pick if multiple Writes exist), and vice versa (TIA Portal-style cross-reference jump).
+
 ## [0.15.1] - 2026-12-11
 
 - Added default keyboard shortcut `Ctrl+Alt+R` (`Cmd+Alt+R` on Mac) for **Robot FTP: Find Writes / References** (`extension.findWriteReferences`) in `.ls` editors.
