@@ -1,5 +1,6 @@
 const http = require('http');
 const { withRetry, isTransientNetworkError } = require('./transferHelpers');
+const { inlineCommentMatches } = require('./descriptions');
 
 /**
  * Sends I/O and register comments to a robot through the controller's built-in KAREL web program ComSet:
@@ -34,7 +35,7 @@ function planDescriptionPush(local, robot) {
     let unchanged = 0;
     for (const [key, text] of local) {
         const current = robot.get(key);
-        if (current === text) {
+        if (inlineCommentMatches(current, text)) {
             unchanged++;
             continue;
         }
