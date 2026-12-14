@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-14
+
+- Fixed: `findInlineComments` in `src/descriptions.js` now strips numeric I/O values before `:` on `GI`, `GO`, `AI`, and `AO` references (e.g. `GI[1:12:u8_JobNummer]` → `u8_JobNummer`, `GI[4:0:16_10_XOffset]` → `16_10_XOffset`), preventing false "comment differs from description" warnings on upload after downloading from a robot.
+
 ## [0.16.1] - 2026-12-14
 
 - Fixed: removed the redundant `Press Esc to skip.` text from the Git commit input box prompt (VS Code already displays `(Press 'Enter' to confirm or 'Escape' to cancel)`).
