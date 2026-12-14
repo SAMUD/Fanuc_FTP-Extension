@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>README.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/* https://github.com/microsoft/vscode/blob/master/extensions/markdown-language-features/media/markdown.css */
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family: var(--vscode-markdown-font-family, -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif);
+	font-size: var(--vscode-markdown-font-size, 14px);
+	padding: 0 26px;
+	line-height: var(--vscode-markdown-line-height, 22px);
+	word-wrap: break-word;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-light.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-dark.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line .code-line:hover:before {
+	border-left: none;
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+}
+
+h1, h2, h3 {
+	font-weight: normal;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left-width: 5px;
+	border-left-style: solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 1em;
+	line-height: 1.357em;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+pre code {
+	color: var(--vscode-editor-foreground);
+	tab-size: 4;
+}
+
+/** Theming */
+
+.vscode-light pre {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+</style>
+
+<style>
+/* Tomorrow Theme */
+/* http://jmblog.github.com/color-themes-for-google-code-highlightjs */
+/* Original theme - https://github.com/chriskempson/tomorrow-theme */
+
+/* Tomorrow Comment */
+.hljs-comment,
+.hljs-quote {
+	color: #8e908c;
+}
+
+/* Tomorrow Red */
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag,
+.hljs-name,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-regexp,
+.hljs-deletion {
+	color: #c82829;
+}
+
+/* Tomorrow Orange */
+.hljs-number,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-literal,
+.hljs-type,
+.hljs-params,
+.hljs-meta,
+.hljs-link {
+	color: #f5871f;
+}
+
+/* Tomorrow Yellow */
+.hljs-attribute {
+	color: #eab700;
+}
+
+/* Tomorrow Green */
+.hljs-string,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+	color: #718c00;
+}
+
+/* Tomorrow Blue */
+.hljs-title,
+.hljs-section {
+	color: #4271ae;
+}
+
+/* Tomorrow Purple */
+.hljs-keyword,
+.hljs-selector-tag {
+	color: #8959a8;
+}
+
+.hljs {
+	display: block;
+	overflow-x: auto;
+	color: #4d4d4c;
+	padding: 0.5em;
+}
+
+.hljs-emphasis {
+	font-style: italic;
+}
+
+.hljs-strong {
+	font-weight: bold;
+}
+</style>
+
+<style>
+/*
+ * Markdown PDF CSS
+ */
+
+ body {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Ubuntu", "Droid Sans", sans-serif, "Meiryo";
+	padding: 0 12px;
+}
+
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+code {
+	font-size: 14px;
+	line-height: 19px;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> or <div class="page"></div> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+</style>
+<link rel="stylesheet" href="file://\\style.css" type="text/css">
+<script src="https://unpkg.com/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: document.body.classList.contains('vscode-dark') || document.body.classList.contains('vscode-high-contrast')
+          ? 'dark'
+          : 'default'
+    });
+  </script>
+<h1 id="robot-file-sync-extension-for-visual-studio-code">Robot File Sync Extension for Visual Studio Code</h1>
+<h2 id="overview">Overview</h2>
+<p>This Visual Studio Code extension allows you to interact with a Fanuc robot via FTP for uploading and downloading files. It provides several commands to upload files, download files, and update existing files from the robot, and shows I/O and register descriptions from per-robot CSV files next to the matching code in the editor.</p>
+<h2 id="features">Features</h2>
+<h3 id="download-files">Download Files:</h3>
+<ul>
+<li>Download all files from the robot.</li>
+<li>Download <code>.ls</code> files from the robot.</li>
+<li>Update files from the robot into a selected folder, or use <strong>Quick Download</strong> (<code>Ctrl+Alt+D</code> / <code>Cmd+Alt+D</code>) to pull the active <code>.ls</code> file or folder directly from the active robot shown in the status bar.</li>
+<li>Show byte-level progress while large files are downloading.</li>
+</ul>
+<h3 id="upload-files">Upload Files:</h3>
+<ul>
+<li>Upload individual files or folders to the robot, or use <strong>Quick Upload</strong> (<code>Ctrl+Alt+U</code> / <code>Cmd+Alt+U</code>) to send directly to the active robot shown in the status bar.</li>
+<li><strong>Send Folder</strong> recursively finds all <code>.ls</code> files across subfolders (skipping <code>.git</code>, <code>.vscode</code>, and <code>node_modules</code>).</li>
+<li>Before anything is sent, every LS file is checked with the LS verifier. <strong>Critical</strong> findings block the upload. If a file has errors, you choose <strong>Send with Errors</strong> or cancel; files with errors may fail to load on the robot. Warnings do not stop the upload.</li>
+<li>Transient connection timeouts are retried automatically (<code>robotFtp.connectionTimeoutMs</code>, <code>robotFtp.connectionRetries</code>). If individual files fail to upload (for example, a program currently running on the robot), the remaining files still upload and a notification lists the failed files with a <strong>Retry Failed</strong> button.</li>
+<li>Show byte-level progress while large files are uploading.</li>
+</ul>
+<h3 id="ls-navigation-hover-and-outline">LS Navigation, Hover, and Outline:</h3>
+<ul>
+<li><strong>Go to Definition (<code>F12</code> / <code>Ctrl+Click</code>):</strong> jump from <code>P[n]</code> to <code>/POS</code>, <code>JMP LBL[n]</code> to <code>LBL[n]</code>, and <code>CALL &lt;PROG&gt;</code> / <code>RUN &lt;PROG&gt;</code> to the target <code>.ls</code> file.</li>
+<li><strong>Cross-References (<code>Shift+F12</code>) &amp; Read/Write Highlighting:</strong> find all project-wide uses of I/Os, registers (<code>PR[n]</code>, <code>R[n]</code>, <code>DO[n]</code>, …), and <code>CALL &lt;PROG&gt;</code> (or file-local <code>P[n]</code> / <code>LBL[n]</code>), with automatic Read vs. Write highlighting, <strong>Robot FTP: Find Writes / References</strong> (<code>Ctrl+Alt+R</code> / <code>Cmd+Alt+R</code>), <strong>Robot FTP: Go to Write / Read Access</strong> (<code>Ctrl+Alt+G</code> / <code>Cmd+Alt+G</code>, jumps from Read → Write or Write → Read), and <strong>Go to Previous / Next Usage</strong> (<code>Ctrl+Shift+F</code> / <code>Ctrl+Shift+G</code>).</li>
+<li><strong>Hover tooltips:</strong> preview <code>/POS</code> coordinates on <code>P[n]</code> references, view/edit CSV descriptions on I/O and register references, and see <strong>Written at</strong> locations across the project when hovering over registers or I/Os.</li>
+<li><strong>Document Outline:</strong> browse <code>/PROG</code>, <code>/ATTR</code>, <code>/MN</code> (with nested labels and calls), and <code>/POS</code> in the Outline view or with <code>Ctrl+Shift+O</code>.</li>
+</ul>
+<h3 id="ls-cross-references--readwrite-navigation">LS Cross-References &amp; Read/Write Navigation:</h3>
+<ul>
+<li><strong>Cross-References (<code>Shift+F12</code>) &amp; Read/Write Highlighting:</strong> find all project-wide uses of I/Os, registers (<code>PR[n]</code>, <code>R[n]</code>, <code>DO[n]</code>, …), and <code>CALL &lt;PROG&gt;</code> (or file-local <code>P[n]</code> / <code>LBL[n]</code>), with automatic Read vs. Write highlighting, <strong>Robot FTP: Find Writes / References</strong> (<code>Ctrl+Alt+R</code> / <code>Cmd+Alt+R</code>), <strong>Robot FTP: Go to Write / Read Access</strong> (<code>Ctrl+Alt+G</code> / <code>Cmd+Alt+G</code>, jumps from Read → Write or Write → Read), and <strong>Go to Previous / Next Usage</strong> (<code>Ctrl+Shift+F</code> / <code>Ctrl+Shift+G</code>).</li>
+<li><strong>Hover write-access preview:</strong> hover over registers or I/Os (<code>PR[n]</code>, <code>R[n]</code>, <code>DO[n]</code>, …) to see <strong>Written at</strong> locations across the project with clickable links.</li>
+</ul>
+<h3 id="io-and-register-descriptions">I/O and Register Descriptions:</h3>
+<ul>
+<li>Show a description after <code>DI</code>, <code>DO</code>, <code>RI</code>, <code>RO</code>, <code>AI</code>, <code>AO</code>, <code>GI</code>, <code>GO</code>, <code>UI</code>, <code>UO</code>, <code>R</code>, <code>PR</code>, <code>SR</code>, and <code>F</code> references, e.g. <code>DO[1 Clamp closed]</code>.</li>
+<li>Autocomplete I/O and register references by index or description text when typing <code>DO[</code>, <code>DI[</code>, <code>R[</code>, <code>PR[</code>, etc., using <code>shared.csv</code> and <code>&lt;robot&gt;.csv</code>.</li>
+<li>One CSV file per named robot, plus an optional shared file for all robots. <strong>Tan</strong> descriptions come from the robot's own file and <strong>pink</strong> descriptions come from the shared file (see <a href="#what-the-colors-mean">What the colors mean</a>).</li>
+<li>Descriptions reload automatically when the CSV files are saved.</li>
+</ul>
+<h3 id="sorted-backups">Sorted Backups:</h3>
+<ul>
+<li><strong>Get ALL Files</strong> and <strong>Get All LS Files</strong> sort the downloaded files into sub-folders by type (Programs, System, Diagnostics, …). See <a href="#sorted-downloads">Sorted downloads</a>.</li>
+</ul>
+<h3 id="git-commits">Git Commits:</h3>
+<ul>
+<li>After a download or upload, enter a commit message and the transferred files are committed. See <a href="#git-integration">Git integration</a>.</li>
+</ul>
+<h3 id="file-insertion">File Insertion:</h3>
+<ul>
+<li>Insert <code>.ls</code> file names into the current document by selecting from a list.</li>
+</ul>
+<h2 id="commands">Commands</h2>
+<h3 id="verify-an-ls-file">Verify an LS file</h3>
+<p>Right-click an LS file and select <strong>MNAutomation → LS Checker → Verify LS File</strong>. Results appear in the Problems panel with clickable line locations. The verifier checks the current editor contents, including unsaved changes. It does not modify the program. Run verification again after editing; old diagnostics are cleared when the document changes.</p>
+<p>The initial rules check nonblank lines within <code>/MN</code>, stopping at the next section such as <code>/POS</code> or <code>/END</code>. Each line must contain a colon and end with a semicolon. All text before the first colon is ignored, so <code>123: CALL MAIN ;</code> is valid. Trailing whitespace is ignored. A missing <code>/MN</code> section is reported separately.</p>
+<p>Long <code>--eg:</code> remarks exported from the robot wrap at about 80 characters. Each continuation line starts with a bare <code>:</code> and has no <code>;</code>; only the last line ends with <code>;</code>. The verifier accepts this format. Every <code>--eg:</code> line still needs its own leading instruction <code>:</code> (for example <code>12:  --eg: text</code>); the colon inside <code>--eg:</code> does not count. It reports a missing <code>;</code> only when a wrapped remark never reaches its closing line. Remark text is not checked as code, so references like <code>P[1]</code> or <code>LBL[9]</code> inside a remark are ignored. Passing these checks is not a full FANUC syntax validation.</p>
+<p>Choose <strong>MNAutomation → LS Checker → Edit LS Verifier Rules</strong> to open your <code>ls-verifier-rules.json</code>. It is created on first use in the extension's user storage and shared across workspaces in the current VS Code profile. Rules are read on each verification, including unsaved edits; save the file to persist changes. Invalid rule files report an error instead of silently using defaults.</p>
+<p>The JSON contains <code>version: 5</code> and a <code>rules</code> array. Each rule has a unique <code>id</code>, an <code>enabled</code> boolean, a <code>check</code>, a <code>message</code>, and an optional <code>severity</code> (<code>critical</code>, <code>error</code> or <code>warning</code>, see <a href="#severity-levels">Severity levels</a>). Literal <code>startsWith</code> / <code>endsWith</code> checks also require <code>section: &quot;MN&quot;</code> and a literal <code>value</code>. The template is in <code>src/lsVerifierRules.json</code>. Older files (version 1 to 4) are upgraded once, the next time the rules are used: your rules, messages, severities and disabled settings are preserved, and missing checks are added. Version 3 adds <code>jumpTargets</code>, which was part of <code>labels</code> before; it starts with the same <code>enabled</code> and <code>severity</code> as your <code>labels</code> rule. Version 4 adds <code>extraColon</code>. Version 5 adds <code>descriptions</code> (as a warning). Save pending rules edits before upgrading.</p>
+<h3 id="severity-levels">Severity levels</h3>
+<p>Each rule has a <code>severity</code> that decides what happens when it finds something:</p>
+<table>
+<thead>
+<tr>
+<th>Severity</th>
+<th>Problems panel</th>
+<th>When sending to the robot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>critical</code></td>
+<td>Error, message starts with <strong>Critical:</strong></td>
+<td><strong>Blocked.</strong> Nothing is sent until it is fixed. No way to send anyway.</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td>Error</td>
+<td>Asks: <strong>Send with Errors</strong> or cancel</td>
+</tr>
+<tr>
+<td><code>warning</code></td>
+<td>Warning</td>
+<td>Sent; a short message mentions the warnings</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>critical</code> for problems that make the robot reject the file. By default <code>extraColon</code> and <code>delimiters</code> are critical. Change any rule's level in <strong>Edit LS Verifier Rules</strong>. A rules file that already exists keeps its own settings when the defaults change; see <a href="#when-the-defaults-change">When the defaults change</a>.</p>
+<h3 id="when-the-defaults-change">When the defaults change</h3>
+<p>Your rules file is yours: installing a new version never overwrites it. New checks are added to it automatically. When a new version changes the <strong>default</strong> of an existing check (for example <code>extraColon</code> from <code>error</code> to <code>critical</code>), the next verification or upload shows a list:</p>
+<blockquote>
+<p><strong>New LS verifier defaults</strong>
+☑ extraColon: severity error → critical
+☑ delimiters: severity error → critical</p>
+</blockquote>
+<p>Only rules that still have the old default are listed; a rule you changed yourself is never touched. Uncheck any change to keep your current setting, then press <strong>Enter</strong>. Press <strong>Esc</strong> to keep everything as it is. You are asked once per update.</p>
+<h3 id="reset-the-rules-to-the-defaults">Reset the rules to the defaults</h3>
+<p><strong>MNAutomation → LS Checker → Reset LS Verifier Rules to Defaults</strong> replaces your rules file with the built-in defaults. It asks first, and saves your current file as a backup (<code>ls-verifier-rules.backup-&lt;date&gt;.json</code> in the same folder) so your changes can be restored. <strong>Open Backup</strong> in the message that follows shows it.</p>
+<p>The LS checker commands are in the <strong>MNAutomation → LS Checker</strong> submenu: <strong>Verify LS File</strong> (on LS files), <strong>Edit LS Verifier Rules</strong>, and <strong>Reset LS Verifier Rules to Defaults</strong>.</p>
+<p>Additional configurable checks:</p>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>What it checks</th>
+<th>Default severity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sections</code></td>
+<td>Required <code>/PROG</code>, <code>/ATTR</code>, <code>/APPL</code>, <code>/MN</code>, <code>/END</code> sections and order; repeated <code>/APPL</code> headers are allowed between <code>/ATTR</code> and <code>/MN</code>. Also checks other required-section duplicates, optional <code>/POS</code> placement, and content after <code>/END</code>.</td>
+<td>Error</td>
+</tr>
+<tr>
+<td><code>programName</code></td>
+<td>FANUC program name validity and case-insensitive match with the LS filename</td>
+<td>Error</td>
+</tr>
+<tr>
+<td><code>delimiters</code></td>
+<td>Unclosed or mismatched brackets, parentheses, and quotes in MN instructions; ignores comments and bracket descriptions</td>
+<td><strong>Critical</strong></td>
+</tr>
+<tr>
+<td><code>extraColon</code></td>
+<td>A second <code>:</code> right after the line number, e.g. <code>1: :!text ;</code> (see <a href="#common-ls-errors">Common LS errors</a>)</td>
+<td><strong>Critical</strong></td>
+</tr>
+<tr>
+<td><code>labels</code></td>
+<td>Duplicate literal <code>LBL[n]</code> definitions</td>
+<td>Error</td>
+</tr>
+<tr>
+<td><code>jumpTargets</code></td>
+<td>Literal <code>JMP LBL[n]</code> without a matching <code>LBL[n]</code> in the program (see <a href="#common-ls-errors">Common LS errors</a>)</td>
+<td>Error</td>
+</tr>
+<tr>
+<td><code>positions</code></td>
+<td>Literal <code>P[n]</code> references without matching definitions in <code>/POS</code></td>
+<td>Error</td>
+</tr>
+<tr>
+<td><code>motion</code></td>
+<td>Missing/unrecognized position, speed, or termination fields on J/L/C/A motion instructions</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td><code>calls</code></td>
+<td>Literal CALL/RUN targets without a matching local LS, TP, or PC filename</td>
+<td>Warning</td>
+</tr>
+<tr>
+<td><code>descriptions</code></td>
+<td>Inline comments such as <code>DO[5:Clamp Closed]</code> that differ from the project's descriptions files, or are not in them (see <a href="#update-descriptions-while-writing-a-program">Update descriptions while writing a program</a>). Checked live while you edit. Only runs when the project has descriptions.</td>
+<td>Warning</td>
+</tr>
+</tbody>
+</table>
+<p>Local calls are searched in the selected file's workspace folder, or its containing directory when outside a workspace. Indirect register-based calls, jumps, and positions cannot be resolved statically; <code>PR[n]</code> is not required in <code>/POS</code>. Motion checks recognize common numeric/register speeds and FINE/CNT/CR termination, including continuation lines for circular moves. Controller-specific forms may need review. The semicolon rule accepts a line without <code>;</code> when the next line continues the instruction (starts with <code>:</code> and has no line number), as in two-line circular moves. A motion with the <code>POINT_LOGIC</code> option is followed by its own numbered instructions, which are checked like any other line, and a closing <code>------ ;</code> line, which needs no colon. Line numbers are never validated. These checks do not replace the controller's loader/compiler.</p>
+<p>Motion syntax reference: <a href="https://robochallenge.pl/wp-content/uploads/2021/10/R-30iB_Plus_basic_operator_manual_B-83284EN_09_Robo_Challenge.pdf">FANUC R-30iB basic operator's manual</a>.</p>
+<h3 id="common-ls-errors">Common LS errors</h3>
+<p>Errors the verifier often finds in real programs, what they mean, and what to do.</p>
+<h4 id="ls-jump-targets-jmp-lbln-has-no-matching-label"><code>LS jump targets: JMP LBL[n] has no matching label.</code></h4>
+<pre class="hljs"><code><div>   9:  IF R[13:Part in Grip]=1 AND R[15:Part in Regrip2]=0,JMP LBL[40] ;
+  10:  JMP LBL[404] ;
+</div></code></pre>
+<p>The program jumps to a label that is not defined anywhere in the program. The robot <strong>loads</strong> the file, but if that line runs, the program stops with a &quot;label not found&quot; alarm. Programmers sometimes use this on purpose as a crude &quot;should never get here&quot; stop; more often a <code>LBL[404:...]</code> error handler is missing.</p>
+<p>What to do:</p>
+<ul>
+<li>Add the missing label, for example <code>LBL[404:Unknown state] ;</code> with a fault message or <code>ABORT</code> after it, or</li>
+<li>if the jump is intentional, change how the verifier reports it (below).</li>
+</ul>
+<p><strong>Changing the severity of this check:</strong></p>
+<ol>
+<li>Right-click any LS file and choose <strong>MNAutomation → LS Checker → Edit LS Verifier Rules</strong>.</li>
+<li>Find the <code>jumpTargets</code> rule:<pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;jumpTargets&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;enabled&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">true</span></span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;check&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;jumpTargets&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;severity&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;error&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;message&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;LS jump targets:&quot;</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+</li>
+<li>Change <code>&quot;severity&quot;</code> to <code>&quot;warning&quot;</code>: it still shows in the Problems panel, but no longer stops an upload with the <strong>Send with Errors</strong> question. Set it to <code>&quot;critical&quot;</code> to never allow sending a file with this problem. Or set <code>&quot;enabled&quot;: false</code> to turn the check off.</li>
+<li>Save the file. The next verification or upload uses the new setting.</li>
+</ol>
+<h4 id="ls-extra-colon-only-one--may-follow-the-line-number"><code>LS extra colon: Only one &quot;:&quot; may follow the line number.</code></h4>
+<pre class="hljs"><code><div>   1: :!------------------------ ;
+</div></code></pre>
+<p>The line has two colons after the line number. The robot <strong>rejects the file</strong> on upload, so this check is <strong>critical</strong> by default: the file cannot be sent until it is fixed. The usual cause is inserting a snippet on a line that already has a line number: snippet lines start with <code>:</code>, so <code>1: </code> plus <code>:!---</code> becomes <code>1: :!---</code>.</p>
+<p>What to do: remove the extra <code>:</code> so the line reads <code>1: !------------------------ ;</code>. To avoid it, insert snippets on an empty line (see <a href="#using-a-snippet">Using a snippet</a>).</p>
+<p>Lines that start with <code>:</code> and have no line number, such as <code>   :  !-----MAIN PROGRAM----- ;</code> or the second line of a circular move, are fine.</p>
+<p>Every check in the rules file works the same way: <code>&quot;severity&quot;</code> is <code>&quot;critical&quot;</code>, <code>&quot;error&quot;</code> or <code>&quot;warning&quot;</code> (see <a href="#severity-levels">Severity levels</a>), and <code>&quot;enabled&quot;</code> turns it on or off.</p>
+<p>Additional built-in LS checks (configurable in <code>lsVerifierRules.json</code>):</p>
+<ul>
+<li><strong><code>controlFlow</code></strong> (<code>error</code>): verifies <code>IF ... THEN</code> / <code>ELSE</code> / <code>ENDIF</code> and <code>FOR</code> / <code>ENDFOR</code> nesting and closing.</li>
+<li><strong><code>duplicatePositions</code></strong> (<code>error</code>): flags duplicate <code>P[n]</code> definitions in <code>/POS</code>.</li>
+<li><strong><code>unusedSymbols</code></strong> (<code>warning</code>): warns on <code>LBL[n]</code> definitions without a <code>JMP</code> target (skipped when indirect jumps are used) and <code>/POS</code> <code>P[n]</code> entries not referenced in <code>/MN</code>.</li>
+</ul>
+<h3 id="check-before-upload">Check before upload</h3>
+<p><strong>Send This LS File</strong> and <strong>Send Folder</strong> run the LS verifier on every LS file before connecting to the robot (the saved file, which is what gets sent).</p>
+<ul>
+<li><strong>Critical errors found:</strong> the upload is <strong>blocked</strong>. A dialog lists the files and says nothing was sent. Choose <strong>Show Problems</strong> to see them. This applies to the whole upload: with <strong>Send Folder</strong>, one file with a critical error stops every file from being sent.</li>
+<li><strong>No errors:</strong> the upload starts. If there were only warnings, a short message says so.</li>
+<li><strong>Errors found:</strong> a dialog lists the files with errors and warns that <strong>files with errors may fail to load on the robot</strong>. Choose:
+<ul>
+<li><strong>Send with Errors</strong>: upload everything anyway.</li>
+<li><strong>Show Problems</strong>: cancel and open the Problems panel to fix them.</li>
+<li><strong>Cancel</strong>: do nothing.</li>
+</ul>
+</li>
+<li><strong>LS comments differ from the descriptions</strong> (the <code>descriptions</code> rule): a dialog lists each comment typed in the brackets, such as <code>DO[5:Clamp Closed]</code>, that does not match the descriptions files. The robot ignores those comments. Choose:
+<ul>
+<li><strong>Save and Send to Robot</strong>: save them to the CSV, upload the LS file(s), then send every description that differs from the robot's comments, in the same connection and without asking again. The comments are read back and checked.</li>
+<li><strong>Send Without Saving</strong>: upload without changing the CSV.</li>
+<li><strong>Cancel</strong>: do nothing.</li>
+</ul>
+</li>
+<li>The issues stay in the Problems panel either way.</li>
+</ul>
+<p>The check uses the same rules as <strong>Verify LS File</strong> (edit them with <strong>Edit LS Verifier Rules</strong>). If no rules are enabled, the check is skipped.</p>
+<h3 id="ls-navigation-hover-and-outline-1">LS navigation, hover, and outline</h3>
+<p>When editing an <code>.ls</code> file:</p>
+<ul>
+<li><strong>Go to Definition (<code>F12</code> or <code>Ctrl+Click</code>):</strong>
+<ul>
+<li><code>P[n]</code> in <code>/MN</code> jumps to its <code>P[n]{ ... }</code> definition in <code>/POS</code>.</li>
+<li><code>JMP LBL[n]</code> jumps to the matching <code>LBL[n]</code> definition in <code>/MN</code>.</li>
+<li><code>CALL &lt;PROG&gt;</code> or <code>RUN &lt;PROG&gt;</code> opens the matching <code>.ls</code> file at its <code>/PROG</code> header. Search order: the current file's folder first, then the current robot's folder/backup tree, then anywhere else in the workspace.</li>
+</ul>
+</li>
+<li><strong>Hover tooltips:</strong>
+<ul>
+<li>Hover over <code>P[n]</code> in <code>/MN</code> to preview its comment, <code>UF</code>/<code>UT</code>/<code>CONFIG</code>, and coordinates from <code>/POS</code>.</li>
+<li>Hover over an I/O or register reference (<code>DI</code>, <code>DO</code>, <code>RI</code>, <code>RO</code>, <code>AI</code>, <code>AO</code>, <code>GI</code>, <code>GO</code>, <code>UI</code>, <code>UO</code>, <code>R</code>, <code>PR</code>, <code>SR</code>, <code>F</code>) to see its description, which CSV file it comes from (the robot's file or <code>shared.csv</code>), and an <strong>Edit description</strong> link.</li>
+</ul>
+</li>
+<li><strong>Document Outline (<code>Ctrl+Shift+O</code> / Outline view):</strong>
+<ul>
+<li>Shows <code>/PROG</code> (with the program name), <code>/ATTR</code> (with the program comment), <code>/MN</code> (with <code>LBL[n]</code> labels and <code>CALL</code>/<code>RUN</code> instructions nested inside), and <code>/POS</code>.</li>
+</ul>
+</li>
+</ul>
+<h3 id="active-robot--quick-upload">Active robot &amp; Quick Upload</h3>
+<ul>
+<li><strong>Status-bar active robot indicator:</strong> the bottom-left status bar displays the active robot (<code>Select Robot</code> when none is chosen yet, or <code>&lt;name&gt; (&lt;ip&gt;)</code> / <code>&lt;ip&gt;</code>). Click it—or run <strong>Robot FTP: Select Active Robot</strong> from the Command Palette—to choose or switch the active robot. Any FTP download or upload also remembers the chosen robot as active, and updates to <code>.vscode/robot-ftp.json</code> keep its IP and port up to date.</li>
+<li><strong>Quick Upload (<code>Ctrl+Alt+U</code> / <code>Cmd+Alt+U</code>):</strong> press <code>Ctrl+Alt+U</code> (<code>Cmd+Alt+U</code> on Mac) while editing an <code>.ls</code> file or with an <code>.ls</code> file or folder selected in Explorer, or right-click and choose <strong>MNAutomation → Send to Robot → Quick Upload to Robot</strong>.
+<ul>
+<li>Unsaved changes in the active <code>.ls</code> editor are saved automatically before uploading.</li>
+<li>The LS verifier runs before connecting, just like <strong>Send This LS File</strong> / <strong>Send Folder</strong>.</li>
+<li>Uploads straight to the active robot without re-opening the robot picker (if no active robot is selected yet, you are prompted once and it is remembered for next time).</li>
+<li>To change the shortcut, open VS Code <strong>Keyboard Shortcuts</strong> and search for <code>Quick Upload to Robot</code> (<code>extension.quickUpload</code>).</li>
+</ul>
+</li>
+<li><strong>Quick Download (<code>Ctrl+Alt+D</code> / <code>Cmd+Alt+D</code>):</strong> press <code>Ctrl+Alt+D</code> (<code>Cmd+Alt+D</code> on Mac) while editing an <code>.ls</code> file or with an <code>.ls</code> file or folder selected in Explorer, or right-click and choose <strong>MNAutomation → Get from Robot → Quick Download from Robot</strong>.
+<ul>
+<li>Downloads the active <code>.ls</code> file directly to its local path (or recursively updates matching <code>.ls</code> files in the selected folder) from the active robot without opening a folder picker or IP prompt.</li>
+</ul>
+</li>
+</ul>
+<h3 id="rename-an-ls-program">Rename an LS program</h3>
+<p>Right-click an <code>.ls</code> or <code>.LS</code> file in Explorer and choose <strong>MNAutomation → Rename LS File</strong>. Enter a name without the extension. Names may contain 1–36 letters, numbers, or underscores, cannot start with a number, and cannot use reserved names such as <code>CON</code>, <code>NUL</code>, <code>COM1</code>, or <code>LPT1</code>. This targets newer FANUC controllers supporting 36-character names; older controllers may require shorter names.</p>
+<p>After the name passes validation, a second prompt lets you edit the program comment. Comments allow up to 16 characters including letters, numbers, spaces, underscores, <code>@</code>, or <code>*</code>; leave blank for no comment. Spaces count toward the limit. The existing comment is prefilled. Cancelling either prompt leaves the file unchanged.</p>
+<p>The command renames the local file and updates its <code>/PROG</code> header and <code>/ATTR</code> <code>COMMENT</code> field, preserving the extension and other contents. Save pending edits first. Existing filenames are protected, including case-insensitive matches. Calls to the program in other files and programs on the robot are not renamed.</p>
+<p>Naming rules: <a href="https://robochallenge.pl/wp-content/uploads/2021/10/R-30iB_Plus_basic_operator_manual_B-83284EN_09_Robo_Challenge.pdf">FANUC R-30iB operator's manual, section 4.1.1</a>.</p>
+<ol>
+<li>
+<p><strong><code>extension.downloadAllFiles</code></strong></p>
+<ul>
+<li>Downloads all files from the robot to a user-selected folder.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.downloadLsFiles</code></strong></p>
+<ul>
+<li>Downloads all <code>.ls</code> files from the robot to a user-selected folder.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.updateFilesFromRobotLsFiles</code></strong></p>
+<ul>
+<li>Updates <code>.ls</code> files from the robot into a selected folder.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.uploadFileToRobot</code></strong></p>
+<ul>
+<li>Uploads a single file to the robot.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.uploadFolderToRobot</code></strong></p>
+<ul>
+<li>Uploads an entire folder to the robot.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.quickUpload</code></strong> (MNAutomation → Send to Robot → <strong>Quick Upload to Robot</strong>, <code>Ctrl+Alt+U</code> / <code>Cmd+Alt+U</code>)</p>
+<ul>
+<li>Uploads the active <code>.ls</code> file or selected Explorer <code>.ls</code> file / folder directly to the active robot.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.selectActiveRobot</code></strong> (<strong>Robot FTP: Select Active Robot</strong>)</p>
+<ul>
+<li>Selects the active robot shown in the status bar for Quick Upload.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.editDescriptions</code></strong> (MNAutomation → Descriptions → <strong>Edit Descriptions</strong>)</p>
+<ul>
+<li>Opens the descriptions file for the robot of the selected folder, the shared file, or another robot's file. Creates the file with a <code>Key,Description</code> header if it does not exist.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.getDescriptionsFromRobot</code></strong> (MNAutomation → Descriptions → <strong>Get Descriptions from Robot</strong>)</p>
+<ul>
+<li>Connects to the robot, downloads only its I/O and register comment files, and saves the comments to a descriptions file. See <a href="#create-descriptions-from-the-robot">Create descriptions from the robot</a>.</li>
+</ul>
+<p><strong><code>extension.createDescriptionsFromBackup</code></strong> (MNAutomation → Descriptions → <strong>Create Descriptions from Backup</strong>)</p>
+<ul>
+<li>Does the same from a backup folder you already downloaded.</li>
+</ul>
+</li>
+<li>
+<p><strong><code>extension.listLsFilesAndInsert</code></strong></p>
+<ul>
+<li>Lists <code>.ls</code> files in the current directory and allows the user to insert the file name into the active editor.</li>
+</ul>
+</li>
+</ol>
+<h2 id="io-and-register-descriptions-1">I/O and Register Descriptions</h2>
+<p>Descriptions are stored in the project's <code>.vscode/descriptions</code> folder:</p>
+<pre class="hljs"><code><div>.vscode/
+  robot-ftp.json        robot list (names, IPs, folders)
+  descriptions/
+    shared.csv          descriptions for every robot (optional)
+    ST02.csv            descriptions for robot ST02
+    St04.csv            descriptions for robot St04
+</div></code></pre>
+<p>When an LS file is open, the extension finds its robot the same way the IP picker does: the named robot whose <code>folder</code> contains the file (see <a href="#robots-and-ip-addresses">Robots and IP addresses</a>). It then loads <code>shared.csv</code> first and that robot's file on top, so a robot's own description replaces the shared one for the same key. Files that are not inside any robot folder only use <code>shared.csv</code>.</p>
+<h3 id="what-the-colors-mean">What the colors mean</h3>
+<blockquote>
+<p><strong>PINK = shared description</strong> (from <code>.vscode/descriptions/shared.csv</code>)</p>
+<p><strong>TAN = this robot's own description</strong> (from <code>.vscode/descriptions/&lt;robot name&gt;.csv</code>)</p>
+</blockquote>
+<p><img src="docs/images/description-colors.png" alt="Description colors: tan for robot descriptions, pink for shared descriptions"></p>
+<p>In this example the open LS file belongs to robot <code>RG</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Description</th>
+<th>Color</th>
+<th>Comes from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DO[18 Gripper Close]=OFF</code></td>
+<td>Gripper Close</td>
+<td><strong>Pink</strong></td>
+<td><code>shared.csv</code> (every robot)</td>
+</tr>
+<tr>
+<td><code>DO[17 Gripper Open]=ON</code></td>
+<td>Gripper Open</td>
+<td><strong>Tan</strong></td>
+<td><code>RG.csv</code> (only this robot)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>If both files have the same key, the robot's file wins and the description shows in <strong>tan</strong>.</li>
+<li>Not sure where a description comes from? <strong>Hover over it.</strong> The tooltip names the file.</li>
+<li>These are the default colors with VS Code's standard dark theme. Tan is your theme's normal inlay hint color, so it can look different in other themes. Pink is set by this extension (a darker magenta in light themes).</li>
+</ul>
+<p>To change the colors, add them to your VS Code settings:</p>
+<pre class="hljs"><code><div><span class="hljs-attr">&quot;workbench.colorCustomizations&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;robotFtp.robotDescriptionForeground&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;#4EC9B0&quot;</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;robotFtp.sharedDescriptionForeground&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;#C586C0&quot;</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+<p>A robot's file is named after the robot (<code>&lt;name&gt;.csv</code>). To use a different file, add <code>&quot;descriptions&quot;: &quot;path/to/file.csv&quot;</code> (relative to the workspace folder) to that robot in <code>.vscode/robot-ftp.json</code>.</p>
+<p>Run <strong>MNAutomation → Descriptions → Edit Descriptions</strong> to open or create the right file. Old <code>descriptions.csv</code> files next to LS files are no longer read; copy their rows into <code>.vscode/descriptions/&lt;robot&gt;.csv</code> or <code>shared.csv</code>.</p>
+<h3 id="create-descriptions-from-the-robot">Create descriptions from the robot</h3>
+<p>The robot already has comments for its I/O and registers. Copy them into a descriptions file instead of typing them. All description commands are in the <strong>MNAutomation → Descriptions</strong> menu:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Get Descriptions from Robot</strong></td>
+<td>You can connect to the robot. Downloads only the five comment files, nothing else.</td>
+</tr>
+<tr>
+<td><strong>Create Descriptions from Backup</strong></td>
+<td>You already have a backup folder (for example from <strong>Get ALL Files from Robot</strong>). Right-click that folder.</td>
+</tr>
+<tr>
+<td><strong>Edit Descriptions</strong></td>
+<td>You want to open a descriptions file and edit it by hand.</td>
+</tr>
+<tr>
+<td><strong>Send Descriptions to Robot</strong></td>
+<td>You changed descriptions in VS Code and want the robot's I/O and register comments to match.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Get Descriptions from Robot:</strong></p>
+<ol>
+<li>Right-click the robot's folder (for example <code>Robots/ST02</code>) and run <strong>MNAutomation → Descriptions → Get Descriptions from Robot</strong>.</li>
+<li>Pick the robot in the IP picker. The robot that owns the folder is listed first.</li>
+<li>Pick the file to save to. Again, the robot that owns the folder is listed first; you can also pick another robot or <code>shared.csv</code>.</li>
+<li>If the file already has descriptions, choose:
+<ul>
+<li><strong>Merge</strong>: the robot's comments replace matching keys; rows you added that are not on the robot stay.</li>
+<li><strong>Replace</strong>: the file holds only the robot's comments.</li>
+</ul>
+</li>
+</ol>
+<p>The downloaded files are deleted when it is done. The descriptions file opens, and the descriptions appear in your LS files right away.</p>
+<p><strong>Automatic prompt after a download:</strong> after <strong>Get ALL Files from Robot</strong> or <strong>Get All LS Files from Robot</strong>, the extension checks whether that robot has a descriptions file. The robot is the one whose folder holds the download, or the named robot with the IP you picked. If its file is missing or has no rows, you are asked:</p>
+<ul>
+<li><strong>Create</strong>: saves the robot's comments to <code>.vscode/descriptions/&lt;robot&gt;.csv</code> right away, with no second IP prompt. After an LS-only download, the five comment files are fetched in the same connection and deleted afterwards.</li>
+<li><strong>Not now</strong>: asks again after the next download.</li>
+<li><strong>Don't ask again for &lt;robot&gt;</strong>: stops asking for that robot in this workspace. You can still use <strong>Get Descriptions from Robot</strong> at any time.</li>
+</ul>
+<p>Downloads from an IP that is not a named robot are not checked, because descriptions belong to a named robot.</p>
+<p><strong>Create Descriptions from Backup</strong> works the same way, starting from step 3: right-click a backup folder such as <code>2026-11-16-ALL_01</code> and run <strong>MNAutomation → Descriptions → Create Descriptions from Backup</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>File on the robot / in the backup</th>
+<th>Descriptions read</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ioconfig.dg</code></td>
+<td><code>DI</code>, <code>DO</code>, <code>GI</code>, <code>GO</code>, <code>UI</code>, <code>UO</code>, <code>AI</code>, <code>AO</code></td>
+</tr>
+<tr>
+<td><code>iostate.dg</code></td>
+<td>Adds <code>RI</code>, <code>RO</code>, and flags (<code>F</code>), plus any I/O missing from <code>ioconfig.dg</code></td>
+</tr>
+<tr>
+<td><code>numreg.va</code></td>
+<td><code>R</code></td>
+</tr>
+<tr>
+<td><code>posreg.va</code></td>
+<td><code>PR</code> (group 1)</td>
+</tr>
+<tr>
+<td><code>strreg.va</code></td>
+<td><code>SR</code></td>
+</tr>
+</tbody>
+</table>
+<p>Only items with a comment are added. Comments that are only spaces are skipped. If some of these files are missing from the folder, the command uses the ones it finds.</p>
+<h3 id="update-descriptions-while-writing-a-program">Update descriptions while writing a program</h3>
+<p>You do not have to open the CSV to change a description. In an LS file:</p>
+<ul>
+<li><strong>Type the comment the Fanuc way</strong>, inside the brackets: <code>DO[5:Clamp Closed]=ON</code>, <code>R[10:Pick Number]</code>, <code>DO[17: * :Gripper Open]</code>. When the comment differs from the descriptions files, the LS Verifier's <code>descriptions</code> rule marks it with a warning as you type. Press <code>Ctrl+.</code> (or click the lightbulb) and choose <strong>Save &quot;Clamp Closed&quot; as the description of DO[5]</strong>.</li>
+<li><strong>Set a description from the key:</strong> put the cursor on any <code>DO[5]</code> or <code>R[10]</code> and press <code>Ctrl+.</code> → <strong>Set description of DO[5]…</strong>, or hover over a description and click <strong>Edit description</strong>. Type the new text.</li>
+<li><strong>Save all of a file's comments at once:</strong> right-click in the LS file → <strong>Update Descriptions from LS Comments</strong>. Every comment that differs is listed and checked; untick any you do not want.</li>
+</ul>
+<p>The description is saved to the file it already comes from (the robot's file or <code>shared.csv</code>). A new key goes to the robot's file, or <code>shared.csv</code> when the folder has no named robot. Other rows in the CSV are not reordered. After saving, click <strong>Send to Robot</strong> to update the robot's comments too.</p>
+<p>Why this matters: the robot does <strong>not</strong> read comments typed inside the brackets. When an LS file is loaded, the robot keeps its own I/O and register comments, and the next download shows those again. Save the comment as a description and send it to the robot, or it is lost.</p>
+<p>Comments the robot cut short in a downloaded LS file (<code>PR[15:Tool Offset Ro]</code> for <em>Tool Offset Rotate</em>) are not marked. Only comments of 12 or more characters are treated as cut short, so shortening <code>DO[15:newer]</code> to <code>DO[15:new]</code> is still marked. Before an upload, differing comments are listed and you can save them as descriptions first (see <a href="#check-before-upload">Check before upload</a>). To turn this off, set the <code>descriptions</code> rule's <code>enabled</code> to <code>false</code> in <strong>MNAutomation → LS Checker → Edit LS Verifier Rules</strong> (<code>ls-verifier-rules.json</code>).</p>
+<h3 id="send-descriptions-to-the-robot">Send descriptions to the robot</h3>
+<p><strong>MNAutomation → Descriptions → Send Descriptions to Robot</strong> writes your descriptions back to the robot as I/O and register comments.</p>
+<ol>
+<li>Right-click the robot's folder and run the command. Pick the robot in the IP picker.</li>
+<li>The robot's current comments are read over FTP and compared with the robot's file plus <code>shared.csv</code> (the robot's file wins for the same key).</li>
+<li>A list shows only the rows that differ, for example <code>DI[2]: &quot;Spare&quot; → &quot;Test Update&quot;</code>. Choose <strong>Send</strong>.</li>
+<li>Each comment is sent, then the comments are read back to check them. A comment that reads back differently was probably too long for the robot's comment field; the Output panel shows the details.</li>
+</ol>
+<p>Comments on the robot that are not in your files are not changed, and an empty row does not clear a comment on the robot.</p>
+<p><strong>Reminder after sending LS files:</strong> after <strong>Send This LS File</strong> or <strong>Send Folder</strong>, the robot's comments are read in the same connection and compared with your descriptions (only when the project has descriptions). If some differ, a popup asks:</p>
+<ul>
+<li><strong>Send Descriptions</strong>: runs <strong>Send Descriptions to Robot</strong> for the same robot, without asking for the IP again.</li>
+<li><strong>Not This Session</strong>: does not ask again, for any robot, until VS Code restarts.</li>
+<li><strong>Don't Ask Again</strong>: stops asking for every robot in this workspace. <strong>MNAutomation → Reset Reminders</strong> turns it back on.</li>
+</ul>
+<p>A failed check never fails the upload; it is only noted in the Output panel.</p>
+<p><strong>How it works:</strong> the comments are sent through <code>ComSet</code>, a small KAREL program that comes installed on the controller and backs the robot's web <strong>Comment Tool</strong>. You do not need the KAREL software option. The robot must allow it:</p>
+<ul>
+<li><strong>Setup → Host Comm → HTTP</strong>: set the <strong>KAREL</strong> entry to unlocked. If it is locked, the robot answers <em>&quot;Protected feature, cannot issue from here&quot;</em> and the command stops with that message.</li>
+<li>The robot's web server must be reachable from your PC on port 80. For RoboGuide or a robot behind port forwarding, set <code>httpPort</code> for the robot in <strong>Edit Robot List</strong> (RoboGuide shows its HTTP port in the cell's robot properties; for example <code>9000</code>).</li>
+</ul>
+<p>Supported: <code>DI</code>, <code>DO</code>, <code>RI</code>, <code>RO</code>, <code>GI</code>, <code>GO</code>, <code>AI</code>, <code>AO</code>, <code>R</code>, <code>PR</code> (group 1), <code>SR</code>, <code>F</code>. <code>UI</code> and <code>UO</code> comments cannot be set this way; they are listed in the Output panel and skipped.</p>
+<h3 id="csv-format">CSV format</h3>
+<p>Two columns, with a <code>Key,Description</code> header row:</p>
+<pre class="hljs"><code><div>Key,Description
+DO[1],Clamp closed
+DI[1],Part present
+R[10],Part count
+PR[3],&quot;Pounce, above fixture&quot;
+</div></code></pre>
+<ul>
+<li><strong>Key</strong>: one of <code>DI</code>, <code>DO</code>, <code>RI</code>, <code>RO</code>, <code>AI</code>, <code>AO</code>, <code>GI</code>, <code>GO</code>, <code>UI</code>, <code>UO</code>, <code>R</code>, <code>PR</code>, <code>SR</code>, <code>F</code>, followed by <code>[number]</code>. Upper or lower case both work.</li>
+<li><strong>Description</strong>: the text to show. Put it in double quotes if it contains a comma.</li>
+</ul>
+<p>Descriptions are not shown inside <code>!</code> remarks, or on references that already carry a robot comment such as <code>DO[1:Clamp]</code>.</p>
+<h2 id="sorted-downloads">Sorted downloads</h2>
+<p>A full backup has 200–400 files. Only about a quarter are programs you edit; the rest are system variables, configuration and diagnostics. <strong>Get ALL Files from Robot</strong> and <strong>Get All LS Files from Robot</strong> therefore sort the files into sub-folders:</p>
+<pre class="hljs"><code><div>2026-11-16-ALL_01/
+  Programs/            your TP programs and macros (.ls)
+    TP/                their .tp binaries
+  Registers/           NUMREG, POSREG, STRREG, PALREG (.va, .vr)
+  IO/                  DIOCFGSV.IO/.VA, IOCONFIG.DG, IOSTATE.DG, IOSTATUS.CM
+  KAREL/               KAREL programs (.pc) and their variables
+  Vision/              iRVision (.vd, .vda, .cam)
+  Web/                 iPendant web screens (.stm, .gif, PANELn.DT)
+  System/
+    Programs/          FANUC-supplied TP programs (-BCKED*-, SV_ADJST, …)
+      TP/
+    Variables/         system variables (.sv) and other .va/.vr
+    Config/            .df, .dt, .xml, .cm, .dat
+  Diagnostics/         .dg reports, .zip dumps, alarm and log listings (ERRALL, LOGBOOK, …)
+</div></code></pre>
+<p>The rules come from 45 real backups of 16 robots. <strong>Send Folder</strong> on <code>Programs</code> sends your programs and macros, without the FANUC system programs.</p>
+<p>Settings:</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>robotFtp.downloadSort</code></td>
+<td><code>sorted</code></td>
+<td><code>flat</code> keeps every file in one folder, as on the robot</td>
+</tr>
+<tr>
+<td><code>robotFtp.downloadFolders</code></td>
+<td>see above</td>
+<td>Folder name template. Rename any folder, e.g. <code>&quot;programs&quot;: &quot;1 Programs&quot;</code> so it lists first. <code>/</code> makes nested folders; an empty name keeps those files at the top. <code>tp</code> is the sub-folder for <code>.tp</code> files inside the folder of their <code>.ls</code>.</td>
+</tr>
+<tr>
+<td><code>robotFtp.systemPrograms</code></td>
+<td><code>-BCKED*-</code>, <code>SV_ADJST</code>, <code>GETDATA</code>, <code>SENDDATA</code>, <code>SENDEVNT</code>, <code>SENDSYSV</code>, <code>REQMENU</code>, <code>CLSKP*</code></td>
+<td>FANUC-supplied program names (<code>*</code> and <code>?</code> wildcards) that go to <code>System/Programs</code>. Add names for options your robots have.</td>
+</tr>
+</tbody>
+</table>
+<p>Example <code>settings.json</code>:</p>
+<pre class="hljs"><code><div><span class="hljs-attr">&quot;robotFtp.downloadFolders&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;programs&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;1 Programs&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;diagnostics&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;9 Diagnostics&quot;</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+<span class="hljs-attr">&quot;robotFtp.systemPrograms&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;-BCKED*-&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;SV_ADJST&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;GETDATA&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;SENDDATA&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;SENDEVNT&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;SENDSYSV&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;REQMENU&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;CLSKP*&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;MYOPTION*&quot;</span><span class="hljs-punctuation">]</span>
+</div></code></pre>
+<h3 id="restoring-a-controller-from-a-sorted-backup">Restoring a controller from a sorted backup</h3>
+<p>A FANUC controller restores from <strong>one folder</strong> with every file in it. Right-click a sorted backup folder and choose <strong>MNAutomation → Get from Robot → Make Restore Folder</strong>. It copies every file into a new folder next to it (<code>2026-11-16-ALL_01-Restore</code>), all at one level. Copy that folder's contents to a USB stick or memory card. The sorted backup is not changed.</p>
+<p>Restore folders are copies, so git should not track them. New repositories created by the extension ignore them (<code>*-Restore*/</code> in <code>.gitignore</code>). In an existing repository, add <code>*-Restore*/</code> to its <code>.gitignore</code> yourself.</p>
+<h2 id="git-integration">Git integration</h2>
+<p>Keep a history of every trip to the robot. After a robot transfer finishes <strong>without errors</strong>, the extension asks for a commit message and commits <strong>only the files from that transfer</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What gets committed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Get ALL Files / Get All LS Files</td>
+<td>The downloaded files (plus the robot's descriptions file if you just created it)</td>
+</tr>
+<tr>
+<td>Get Update LS Folder / Get Update For This LS File</td>
+<td>The updated files that changed</td>
+</tr>
+<tr>
+<td>Send This LS File / Send Folder</td>
+<td>Uploaded files that had uncommitted edits. If they were already committed, nothing is recorded.</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>A message box opens with a suggested message, for example <code>Download LS files ST02 (192.168.1.12) 2026-11-16 09:05</code>. Edit it if you like.</li>
+<li>Press <strong>Enter</strong> to commit, or <strong>Esc</strong> to skip. Nothing is staged if you skip.</li>
+</ol>
+<p>Details:</p>
+<ul>
+<li>It commits to the <strong>current branch</strong> of the repository that holds the files. Other changes in the repository are left alone. If other files were already staged, you choose <strong>Commit anyway</strong> or <strong>Only robot files</strong>.</li>
+<li>If the files are not in a git repository, it offers to create one, in the workspace folder or in the download folder. The new repository gets a <code>.gitignore</code> with the patterns from <code>robotFtp.git.ignorePatterns</code>, and it is included in the first commit. If the folder already had other files (earlier downloads, <code>.vscode</code> settings and descriptions), you choose whether the first commit includes <strong>all files</strong> or <strong>only this transfer</strong>. After that, each commit includes only that transfer's files.</li>
+<li>If the robot files match the last commit, it says so and does not commit.</li>
+<li>It uses VS Code's built-in Git, with your git name, email and credentials. Commits show up in the Source Control view right away.</li>
+</ul>
+<h3 id="settings">Settings</h3>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>robotFtp.git.onDownload</code></td>
+<td><code>prompt</code></td>
+<td><code>off</code> to never commit after downloads and updates</td>
+</tr>
+<tr>
+<td><code>robotFtp.git.onUpload</code></td>
+<td><code>prompt</code></td>
+<td><code>off</code> to never commit after uploads</td>
+</tr>
+<tr>
+<td><code>robotFtp.git.commitMode</code></td>
+<td><code>auto</code></td>
+<td><code>confirm</code>: after the message, ask <strong>Commit</strong> or <strong>Open Source Control</strong> first</td>
+</tr>
+<tr>
+<td><code>robotFtp.git.messageTemplate</code></td>
+<td><code>${operation} ${robot} ${date}</code></td>
+<td>Variables: <code>${operation}</code>, <code>${robot}</code> (name and IP), <code>${name}</code>, <code>${ip}</code>, <code>${date}</code>, <code>${count}</code>, <code>${folder}</code></td>
+</tr>
+<tr>
+<td><code>robotFtp.git.push</code></td>
+<td><code>never</code></td>
+<td><code>ask</code> or <code>always</code> push after committing. Repositories without a remote are never pushed.</td>
+</tr>
+<tr>
+<td><code>robotFtp.git.offerInit</code></td>
+<td><code>true</code></td>
+<td><code>false</code> to never offer to create a repository</td>
+</tr>
+<tr>
+<td><code>robotFtp.git.ignorePatterns</code></td>
+<td><code>*.Sem</code>, <code>*.Wrk</code>, <code>*-Restore*/</code></td>
+<td>Patterns written to <code>.gitignore</code> when the extension creates a repository. Add your own in Settings (search for <em>ignorePatterns</em>, then <strong>Add Item</strong>).</td>
+</tr>
+<tr>
+<td><code>robotFtp.downloadLayout</code></td>
+<td><code>dated</code></td>
+<td><code>fixed</code>: see below</td>
+</tr>
+</tbody>
+</table>
+<p>All settings can be set per workspace, so one customer project can turn commits off without affecting others.</p>
+<h3 id="without-git-or-in-svn-folders">Without Git, or in SVN folders</h3>
+<p>Only the commit prompts need Git. Downloads, uploads, the LS checker, descriptions and snippets work the same without it.</p>
+<ul>
+<li><strong>Git not installed, or VS Code's Git turned off (<code>git.enabled</code>):</strong> transfers work normally and are not committed. The first transfer in each VS Code session shows a warning with a link to <a href="https://git-scm.com/install">install Git</a>. Choose <strong>OK</strong> to be reminded next session, or <strong>Don't Remind Me</strong> to stop the warning. Once Git is installed, commits start working without changing any setting.</li>
+<li><strong>SVN working copies</strong> (a <code>.svn</code> folder in the transfer folder or above it): the extension never offers to create a git repository there. If the folder is also inside a git repository, that repository is still used.</li>
+<li>To stop all commit prompts in a workspace, set <code>robotFtp.git.onDownload</code> and <code>robotFtp.git.onUpload</code> to <code>off</code>.</li>
+</ul>
+<p><strong>Turning reminders back on:</strong> <strong>MNAutomation → Reset Robot FTP Reminders</strong> turns back on every &quot;Don't Remind Me&quot; / &quot;Don't ask again&quot; choice: the Git warning, the question to create descriptions for a robot, and the reminder to send changed descriptions after an upload (in the current workspace).</p>
+<h3 id="files-git-should-ignore">Files git should ignore</h3>
+<p>When the extension creates a repository, it writes <code>.gitignore</code> in the repository folder with the patterns from <code>robotFtp.git.ignorePatterns</code>. The defaults are <code>*-Restore*/</code> (the flat copies made by <a href="#restoring-a-controller-from-a-sorted-backup">Make Restore Folder</a>, which duplicate a backup) and <code>*.Sem</code> and <code>*.Wrk</code> (PLC work files). If a <code>.gitignore</code> is already there, only patterns that are missing are added.</p>
+<p>To change the list, open Settings, search for <strong>ignorePatterns</strong>, and use <strong>Add Item</strong>, or edit <code>settings.json</code>:</p>
+<pre class="hljs"><code><div><span class="hljs-attr">&quot;robotFtp.git.ignorePatterns&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;*.Sem&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;*.Wrk&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;*-Restore*/&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;*.bak&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;Backup/&quot;</span><span class="hljs-punctuation">]</span>
+</div></code></pre>
+<p>Patterns use the normal <a href="https://git-scm.com/docs/gitignore">.gitignore syntax</a>. Changing the setting does not edit <code>.gitignore</code> files in repositories that already exist; edit those files directly.</p>
+<h3 id="dated-or-fixed-download-folders">Dated or fixed download folders</h3>
+<p>By default each download goes into a new dated folder such as <code>2026-11-16-ALL_01</code>. In git, every backup then shows up as hundreds of <strong>new</strong> files, which makes it hard to see what changed on the robot.</p>
+<p>Set <code>robotFtp.downloadLayout</code> to <code>fixed</code> to download into one folder instead: <code>ALL</code> or <code>LS</code> inside the folder you choose (for example <code>ST02/LS</code>). Each download overwrites it, so git shows exactly which programs changed since the last visit, and git keeps the dated history. Files that were deleted on the robot are not deleted locally.</p>
+<h2 id="setup-instructions">Setup Instructions</h2>
+<h3 id="install-the-extension">Install the Extension:</h3>
+<p>Install the extension directly from Visual Studio Code's Extensions Marketplace.</p>
+<h3 id="configure-ftp-settings">Configure FTP Settings:</h3>
+<p>The extension can be configured using VS Code settings. You can customize the FTP connection parameters:</p>
+<ul>
+<li>
+<p><strong><code>robotFtp.port</code></strong> (number, default: <code>21</code>)</p>
+<ul>
+<li>The FTP port used by your robot (standard FTP port is 21)</li>
+<li><strong>Note:</strong> Fanuc R-30iB/RoboGuide uses non-standard port <strong>9125</strong> - set this if using RoboGuide</li>
+<li>Set in VS Code settings: <code>&quot;robotFtp.port&quot;: 21</code> (or <code>9125</code> for RoboGuide)</li>
+</ul>
+</li>
+<li>
+<p><strong><code>robotFtp.username</code></strong> (string, default: <code>&quot;Administrator&quot;</code>)</p>
+<ul>
+<li>The FTP username for your robot</li>
+<li>Set in VS Code settings: <code>&quot;robotFtp.username&quot;: &quot;Administrator&quot;</code></li>
+</ul>
+</li>
+<li>
+<p><strong><code>robotFtp.password</code></strong> (string, default: <code>&quot;&quot;</code>)</p>
+<ul>
+<li>The FTP password for your robot (blank for RoboGuide)</li>
+<li>Set in VS Code settings: <code>&quot;robotFtp.password&quot;: &quot;&quot;</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="robots-and-ip-addresses">Robots and IP addresses</h3>
+<p>Every robot command asks which robot to use. The list comes from <code>.vscode/robot-ftp.json</code> in the workspace folder, so it is shared by every folder in the project:</p>
+<pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;robots&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ST02&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;ip&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;192.168.1.12&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;folder&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Robots/ST02&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;port&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;St04&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;ip&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;192.168.1.14&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;folder&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Robots/St04&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;port&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">21</span> <span class="hljs-punctuation">}</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-punctuation">{</span> <span class="hljs-attr">&quot;name&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;RoboGuide&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;ip&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;127.0.0.2&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;folder&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-literal"><span class="hljs-keyword">null</span></span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;port&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">9125</span><span class="hljs-punctuation">,</span> <span class="hljs-attr">&quot;httpPort&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">9000</span> <span class="hljs-punctuation">}</span>
+  <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+  <span class="hljs-attr">&quot;recent&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span><span class="hljs-string">&quot;192.168.1.14&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;192.168.1.12&quot;</span><span class="hljs-punctuation">]</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+<ul>
+<li><strong><code>robots</code></strong>: named robots for the job. They are never removed automatically.
+<ul>
+<li><code>folder</code> (optional, relative to the workspace folder): when a command runs anywhere inside this folder, this robot is listed first and marked <em>this folder</em>. If several folders match, the deepest one wins.</li>
+<li><code>port</code> (optional): the FTP port for this robot. Leave it out or set it to <code>null</code> to use the <code>robotFtp.port</code> setting.</li>
+<li><code>httpPort</code> (optional): the robot's web server port, used by <strong>Send Descriptions to Robot</strong>. Leave it out for port 80.</li>
+</ul>
+</li>
+<li><strong><code>recent</code></strong>: the last five IPs used in the project, newest first.</li>
+</ul>
+<p>The picker lists, in order: the robot for the current folder, recent IPs (with the robot name when known), the other named robots, the built-in IPs (192.168.10.124, RoboGuide 127.0.0.2), and <strong>Other</strong>. Choosing <strong>Other</strong> lets you type an IP and then save it as a named robot, choosing its folder and port.</p>
+<p>Use <strong>MNAutomation → Edit Robot List</strong> to open the file and rename robots, change IPs, or set folders and ports. Commit the file to the job's repository to share the robot list with your team.</p>
+<p>The file is only written when you use an IP or save a robot. Outside an open workspace folder, recent IPs are kept in VS Code's own storage and named robots are not available. Old <code>ip.txt</code> and <code>recent-ips.json</code> files are no longer used and can be deleted.</p>
+<h3 id="example-configuration-standard-robot">Example Configuration (Standard Robot):</h3>
+<pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;robotFtp.port&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">21</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;robotFtp.username&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Administrator&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;robotFtp.password&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+<h3 id="example-configuration-roboguide">Example Configuration (RoboGuide):</h3>
+<pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;robotFtp.port&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-number">9125</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;robotFtp.username&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Administrator&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;robotFtp.password&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;&quot;</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+<p>Or configure via Settings UI: Search for &quot;robotFtp&quot; in VS Code settings.</p>
+<h3 id="descriptions">Descriptions:</h3>
+<p>See <a href="#io-and-register-descriptions">I/O and Register Descriptions</a>.</p>
+<h3 id="commands-and-usage">Commands and Usage:</h3>
+<p>Use the commands available in the command palette or keybindings to interact with the robot, upload/download files, or insert descriptions into your code.</p>
+<h1 id="snippet-triggers-and-descriptions">Snippet Triggers and Descriptions</h1>
+<p>The snippet commands are in the <strong>MNAutomation → Snippets</strong> submenu: <strong>Open User Fanuc Snippets</strong>, <strong>Create/Open Project Fanuc Snippets File</strong>, <strong>Load External Fanuc Snippets</strong>, and <strong>Clear External Fanuc Snippets</strong>.</p>
+<p>Fanuc snippets are loaded in three additive levels:</p>
+<ol>
+<li><strong>Built-in</strong> — Defaults supplied by the extension.</li>
+<li><strong>User/global</strong> — An editable <code>fanuc-snippets.code-snippets</code> file loaded in every workspace for the current VS Code profile. Run <strong>Open User Fanuc Snippets</strong> to edit it. The file is watched for saved changes and never overwritten during extension updates.</li>
+<li><strong>Project</strong> — A <code>.vscode/fanuc-snippets.code-snippets</code> file loaded only in the selected workspace. Run <strong>Create/Open Project Fanuc Snippets File</strong> to create it with a starter framework or open the existing file without overwriting it. VS Code loads this file natively; use <code>&quot;scope&quot;: &quot;fanuctp&quot;</code> on its snippet entries.</li>
+</ol>
+<p>On standard Windows VS Code installations, the managed file is stored beneath <code>%APPDATA%\Code\User\globalStorage\coreyapplegate.robot-ftp</code>. Use the command instead of relying on that exact path because profiles, VS Code Insiders, and remote environments use different storage roots.</p>
+<p>You can additionally run <strong>Load External Fanuc Snippets</strong> and select a <code>.code-snippets</code> or <code>.json</code> file from Documents, OneDrive, or a network location. The external file augments both the defaults and managed user snippets. Its absolute path is saved under <code>robotFtp.externalSnippetsFile</code>. Run <strong>Clear External Fanuc Snippets</strong> to stop loading only the external file.</p>
+<p>External files use the standard VS Code snippet format:</p>
+<pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;Pulse Output&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;prefix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;PULSE&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;body&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;:  PULSE DO[${1:1}] FOR ${2:0.5}sec ;&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Pulse a digital output&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+<p>For a project-only file, add the Fanuc language scope:</p>
+<pre class="hljs"><code><div><span class="hljs-punctuation">{</span>
+  <span class="hljs-attr">&quot;Project Initialization&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">{</span>
+    <span class="hljs-attr">&quot;scope&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;fanuctp&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;prefix&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;projinit&quot;</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;body&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-punctuation">[</span>
+      <span class="hljs-string">&quot;:  UFRAME_NUM=${1:1} ;&quot;</span><span class="hljs-punctuation">,</span>
+      <span class="hljs-string">&quot;:  UTOOL_NUM=${2:1} ;&quot;</span>
+    <span class="hljs-punctuation">]</span><span class="hljs-punctuation">,</span>
+    <span class="hljs-attr">&quot;description&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;Project-specific initialization&quot;</span>
+  <span class="hljs-punctuation">}</span>
+<span class="hljs-punctuation">}</span>
+</div></code></pre>
+<h3 id="using-a-snippet">Using a snippet</h3>
+<ol>
+<li>On an empty line, type the trigger, for example <code>frames</code>. Don't type the leading <code>:</code>; the snippet adds it.</li>
+<li>Pick the snippet from the suggestion list (it has a snippet icon) and press <strong>Tab</strong> or <strong>Enter</strong>. Press <strong>Ctrl+Space</strong> if the list does not open.</li>
+<li>Press <strong>Tab</strong> to move between the fields in the snippet.</li>
+</ol>
+<blockquote>
+<p><strong>Tip: press Ctrl+Space to show the snippets.</strong> If the suggestion list does not appear while you type, press <strong>Ctrl+Space</strong> to open it (also <strong>Ctrl+Space</strong> on Mac). This is most useful for triggers that contain a space, such as <code>set frames</code>: the list closes when you type the space and only comes back once the whole trigger is typed. Pressing <strong>Ctrl+Space</strong> brings it back at any point.</p>
+<p><strong>Use one-word triggers when you can.</strong> The one-word triggers below (<code>frames</code>, <code>todo</code>, <code>LBL</code>, <code>JMP</code>, <code>eg</code>) show up as soon as you start typing. The same advice applies to snippets you add in your own files.</p>
+<p><strong>Grey italic text is not a snippet.</strong> Text that appears in grey italics as you type comes from an AI inline-suggestion tool such as GitHub Copilot, not from this extension. Press <strong>Esc</strong> to dismiss it.</p>
+</blockquote>
+<h3 id="built-in-snippets">Built-in snippets</h3>
+<ol>
+<li>
+<p><strong>Set Frames</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>frames</code> or <code>setframes</code></li>
+<li><strong>Description</strong>: Set Up Frames</li>
+</ul>
+</li>
+<li>
+<p><strong>If () THEN</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>IF</code></li>
+<li><strong>Description</strong>: IF then, Endif</li>
+</ul>
+</li>
+<li>
+<p><strong>If () THEN ELSE</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>IF</code></li>
+<li><strong>Description</strong>: IF then, Else, Endif</li>
+</ul>
+</li>
+<li>
+<p><strong>If (Chooser) THEN</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>IF</code></li>
+<li><strong>Description</strong>: IF Chooser then, Endif</li>
+</ul>
+</li>
+<li>
+<p><strong>If (Chooser) THEN ELSE</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>IF</code></li>
+<li><strong>Description</strong>: IF Chooser then, Else, Endif</li>
+</ul>
+</li>
+<li>
+<p><strong>Header</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>Header</code></li>
+<li><strong>Description</strong>: Main Header</li>
+</ul>
+</li>
+<li>
+<p><strong>Multi Line Text</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>eg</code></li>
+<li><strong>Description</strong>: Multi Line Text</li>
+</ul>
+</li>
+<li>
+<p><strong>To DO</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>todo</code></li>
+<li><strong>Description</strong>: Must Return to Complete</li>
+</ul>
+</li>
+<li>
+<p><strong>Label</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>LBL</code></li>
+<li><strong>Description</strong>: Add label</li>
+</ul>
+</li>
+<li>
+<p><strong>Jump Label</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>JMP</code> or <code>jmplbl</code></li>
+<li><strong>Description</strong>: Add Jump label</li>
+</ul>
+</li>
+<li>
+<p><strong>Jump Label With Label</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>JMP</code> or <code>jmplbl</code></li>
+<li><strong>Description</strong>: Add Jump label</li>
+</ul>
+</li>
+<li>
+<p><strong>Wait Sec</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>WAIT</code></li>
+<li><strong>Description</strong>: Wait for a number of seconds</li>
+</ul>
+</li>
+<li>
+<p><strong>CALL</strong></p>
+<ul>
+<li><strong>Trigger</strong>: <code>CALL</code></li>
+<li><strong>Description</strong>: Call Program</li>
+</ul>
+</li>
+</ol>
+<h2 id="acknowledgments">Acknowledgments</h2>
+<p>This extension's syntax highlighting is based on the work from <a href="https://github.com/alek5k/TPSyntaxHighlighter">TPSyntaxHighlighter</a>. We appreciate the contributions made by the original author.</p>
+<h2 id="running-the-tests">Running the tests</h2>
+<ul>
+<li><code>npm test</code>: lint, then every test inside a test copy of VS Code with the extension loaded. Unit tests are in <code>test/*.test.js</code>. Integration tests are in <code>test/integration/</code>. They run commands the way menus and the editor call them, in a fresh copy of <code>test/fixtures/workspace</code> (robot <code>TEST</code>, <code>Robot/MAIN.LS</code>, <code>TEST.csv</code>). Prompts are replaced by stubs, and no robot connection is made.</li>
+<li><code>npm run test:unit</code>: the unit tests only, with plain mocha. Faster, and needs no VS Code.</li>
+</ul>
+<p>The test launcher fails when the repository path contains a space, so clone it to a path without one.</p>
+<h2 id="publishing">Publishing</h2>
+<p>Pushing a <code>v*</code> tag builds the <code>.vsix</code> and creates a GitHub Release; the <code>.vsix</code> is then uploaded to the Marketplace by hand. See <a href="docs/publishing.md">Publishing a release</a>.</p>
+
+</body>
+</html>

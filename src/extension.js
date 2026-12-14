@@ -430,6 +430,38 @@ async function activate(context) {
         await f_uploadToRobot(target.uri, target.isFolder, robot);
     });
 
+    const quickDownloadCommand = vscode.commands.registerCommand('extension.quickDownload', async (resourceUri) => {
+        const target = await resolveQuickUploadTarget({
+            resourceUri,
+            activeEditorDocument: vscode.window.activeTextEditor?.document,
+            probeExplorerPath: () => probeExplorerPath(vscode),
+            statFn: fsPath => fs.statSync(fsPath),
+            uriFactory: vscode.Uri.file
+        });
+        if (target.error) {
+            vscode.window.showErrorMessage(target.error);
+            return;
+        }
+        if (target.document?.isDirty) {
+            const choice = await vscode.window.showWarningMessage(
+                `Save or discard unsaved changes in ${path.basename(target.uri.fsPath)} before overwriting from the robot?`,
+                { modal: true },
+                'Overwrite'
+            );
+            if (choice !== 'Overwrite') {
+                return;
+            }
+        }
+        let robot = activeRobotController.getActiveRobot();
+        if (!robot) {
+            robot = await activeRobotController.selectActiveRobot(target.directoryPath);
+            if (!robot) {
+                return;
+            }
+        }
+        await f_quickDownloadFromRobot(target.uri, target.isFolder, robot);
+    });
+
     registerDescriptionHints(context);
     registerLsNavigation(vscode, context, {
         descriptionsFor: descriptionTextsFor,
@@ -496,6 +528,7 @@ async function activate(context) {
                                 uploadFolder_Function, 
                                 selectActiveRobotCommand,
                                 quickUploadCommand,
+                                quickDownloadCommand,
                                 downloadAll_Function, 
                                 downloadLs_Function,
                                 updateLsFilesFromRobot_Function,
@@ -2047,6 +2080,92 @@ async function offerToCreateDescriptions(missing, destinationPath) {
         if (isTemp) {
             fs.rmSync(sourceFolder, { recursive: true, force: true });
         }
+    }
+}
+
+async function f_quickDownloadFromRobot(uri, isFolder, knownRobot) {
+    if (!uri || !uri.fsPath) {
+        vscode.window.showErrorMessage('Please select an .ls file or folder to download.');
+        return;
+    }
+
+    const directoryPath = isFolder ? uri.fsPath : path.dirname(uri.fsPath);
+    const destinationPath = directoryPath;
+    let transfer;
+
+    await vscode.window.withProgress(
+        {
+            location: vscode.ProgressLocation.Notification,
+            title: 'Quick downloading from robot',
+            cancellable: false
+        },
+        async (progress) => {
+            await withRobotConnection(directoryPath, 'QuickDownload', async (client, ipAddress, robot) => {
+                const fileList = await client.list();
+                const remoteByName = new Map(
+                    fileList
+                        .filter(file => file.isFile && /\.ls$/i.test(file.name))
+                        .map(file => [file.name.toLowerCase(), file])
+                );
+
+                if (isFolder) {
+                    const localUris = await collectLsFilesRecursive(uri, vscode.workspace.fs, vscode.FileType, vscode.Uri.file);
+                    const matches = localUris
+                        .map(localUri => ({
+                            localPath: localUri.fsPath,
+                            remoteFile: remoteByName.get(path.basename(localUri.fsPath).toLowerCase())
+                        }))
+                        .filter(entry => Boolean(entry.remoteFile));
+
+                    if (matches.length === 0) {
+                        vscode.window.showInformationMessage(`No matching .LS files found on ${ipAddress} for ${destinationPath}.`);
+                        return;
+                    }
+
+                    const totalBytes = matches.reduce((sum, entry) => sum + (entry.remoteFile.size || 0), 0);
+                    const receivedFiles = [];
+                    let updatedCount = 0;
+                    try {
+                        const completeProgress = trackTransferProgress(client, progress, totalBytes, 'Downloading');
+                        for (const { localPath, remoteFile } of matches) {
+                            outputChannel.appendLine(`Quick downloading: ${remoteFile.name} -> ${localPath}`);
+                            await client.downloadTo(localPath, remoteFile.name);
+                            receivedFiles.push(localPath);
+                            updatedCount++;
+                        }
+                        completeProgress(`${updatedCount} of ${matches.length} files downloaded`);
+                    } finally {
+                        client.trackProgress();
+                    }
+
+                    vscode.window.showInformationMessage(`Downloaded ${updatedCount} .LS file(s) from ${ipAddress}.`);
+                    transfer = { kind: 'download', operation: 'Quick Download', files: receivedFiles, folder: destinationPath, robotName: robot.name, ip: ipAddress };
+                } else {
+                    const selectedFile = path.basename(uri.fsPath);
+                    const remoteFile = remoteByName.get(selectedFile.toLowerCase());
+                    if (!remoteFile) {
+                        vscode.window.showInformationMessage(`File "${selectedFile}" was not found on ${ipAddress}.`);
+                        return;
+                    }
+
+                    outputChannel.appendLine(`Quick downloading: ${remoteFile.name} -> ${uri.fsPath}`);
+                    try {
+                        const completeProgress = trackTransferProgress(client, progress, remoteFile.size || 0, 'Downloading');
+                        await client.downloadTo(uri.fsPath, remoteFile.name);
+                        completeProgress('Download complete');
+                    } finally {
+                        client.trackProgress();
+                    }
+
+                    vscode.window.showInformationMessage(`Downloaded "${selectedFile}" from ${ipAddress}.`);
+                    transfer = { kind: 'download', operation: `Quick Download ${selectedFile}`, files: [uri.fsPath], folder: destinationPath, robotName: robot.name, ip: ipAddress };
+                }
+            }, knownRobot);
+        }
+    );
+
+    if (transfer) {
+        inBackground('Git', () => commitTransfer(transfer));
     }
 }
 

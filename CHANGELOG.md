@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-14
+
+- **Quick Download (`Ctrl+Alt+D` / `Cmd+Alt+D`):** downloads the active `.ls` file (or recursively updates all matching `.ls` files in the selected Explorer folder) directly from the active robot in the status bar without a folder picker or IP prompt (**MNAutomation → Get from Robot → Quick Download from Robot**).
+
 ## [0.15.5] - 2026-12-11
 
 - Added **Robot FTP: Go to Previous Usage** (`Ctrl+Shift+F` / `Cmd+Shift+F`) and **Robot FTP: Go to Next Usage** (`Ctrl+Shift+G` / `Cmd+Shift+G`) in `.ls` editors to step directly through all project-wide usages of a register, I/O, `P[n]`, `LBL[n]`, or `CALL <PROG>`.

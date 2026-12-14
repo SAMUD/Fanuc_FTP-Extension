@@ -3,7 +3,7 @@
   "displayName": "Robot FTP",
   "description": "VSCODE extension to FTP *.ls file to Fanuc Robot",
   "publisher": "CoreyApplegate",
-  "version": "0.15.5",
+  "version": "0.16.0",
   "engines": {
     "vscode": "^1.95.0"
   },
@@ -27,7 +27,8 @@
     "onCommand:extension.clearExternalSnippets",
     "workspaceContains:**/.vscode/robot-ftp.json",
     "onCommand:extension.selectActiveRobot",
-    "onCommand:extension.quickUpload"
+    "onCommand:extension.quickUpload",
+    "onCommand:extension.quickDownload"
   ],
   "main": "./src/extension.js",
   "contributes": {
@@ -160,6 +161,11 @@
         "enablement": "explorerResourceIsFolder || resourceExtname =~ /\\.ls$/i"
       },
       {
+        "command": "extension.quickDownload",
+        "title": "Quick Download from Robot",
+        "enablement": "explorerResourceIsFolder || resourceExtname =~ /\\.ls$/i"
+      },
+      {
         "command": "extension.editDescriptions",
         "title": "Edit Descriptions"
       },
@@ -212,6 +218,12 @@
         "command": "extension.quickUpload",
         "key": "ctrl+alt+u",
         "mac": "cmd+alt+u",
+        "when": "(editorTextFocus && editorLangId == fanuctp) || (filesExplorerFocus && (explorerResourceIsFolder || resourceExtname =~ /\\.ls$/i))"
+      },
+      {
+        "command": "extension.quickDownload",
+        "key": "ctrl+alt+d",
+        "mac": "cmd+alt+d",
         "when": "(editorTextFocus && editorLangId == fanuctp) || (filesExplorerFocus && (explorerResourceIsFolder || resourceExtname =~ /\\.ls$/i))"
       },
       {
@@ -438,6 +450,10 @@
         {
           "command": "extension.updateSelectedFileFromRobot",
           "group": "2_update@2"
+        },
+        {
+          "command": "extension.quickDownload",
+          "group": "2_update@3"
         },
         {
           "command": "extension.makeRestoreFolder",
